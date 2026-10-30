@@ -8,6 +8,8 @@ const routes = [
   "example",
   "directions",
   "example-directions",
+  "goals",
+  "example-goals",
 ];
 
 export function getRoute() {

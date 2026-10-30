@@ -5,6 +5,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from app.api.routes.students import router as students_router
 from app.core.config import frontend_origins
 from app.api.routes.directions import router as directions_router
+from app.api.routes.goals import router as goals_router
 
 app = FastAPI(
     title="OnePath API",
@@ -19,6 +20,7 @@ app.add_middleware(
 )
 app.include_router(students_router)
 app.include_router(directions_router)
+app.include_router(goals_router)
 
 
 @app.get("/")

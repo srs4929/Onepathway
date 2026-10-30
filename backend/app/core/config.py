@@ -20,5 +20,5 @@ def supabase_credentials() -> tuple[str, str]:
 
 def ai_settings() -> dict[str, str]:
     """Backend-only settings; absent keys leave deterministic matching available."""
-    defaults = {"GEMINI_API_KEY":"", "GROK_API_KEY":"", "GEMINI_MODEL":"gemini-2.5-flash", "GROK_MODEL":"grok-4.7", "AI_TIMEOUT_SECONDS":"18"}
+    defaults = {"GEMINI_API_KEY":"", "GROQ_API_KEY":"", "GEMINI_MODEL":"gemini-2.5-flash", "GROQ_MODEL":"openai/gpt-oss-120b", "AI_TIMEOUT_SECONDS":"18", "AI_SEARCH_TIMEOUT_SECONDS":"40", "GROQ_FALLBACK_MODEL":"openai/gpt-oss-20b"}
     return {name:os.getenv(name,default).strip() for name,default in defaults.items()}

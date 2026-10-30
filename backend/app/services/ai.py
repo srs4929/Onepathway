@@ -1,4 +1,4 @@
-"""One validated AI service: Gemini -> Grok -> explicit rule-based fallback.
+"""One validated AI service: Gemini -> Groq -> explicit rule-based fallback.
 Generic tasks also support future experiment reflection interpretation.
 """
 import json
@@ -6,6 +6,7 @@ import logging
 import time
 from threading import Lock
 import httpx
+from pydantic import ValidationError
 from app.core.config import ai_settings
 from app.knowledge.catalog import vocabulary
 from app.schemas.directions import AIResult
@@ -31,58 +32,106 @@ COOLDOWNS = {}
 LOCK = Lock()
 
 
+def failure_reason(error):
+    """Safe operator diagnostics: never log URLs, keys, bodies or student text."""
+    if isinstance(error,httpx.TimeoutException):return "provider timeout"
+    if isinstance(error,httpx.HTTPStatusError):
+        status=error.response.status_code
+        # Some provider errors use HTTP 400 for invalid credentials.
+        if status==400:
+            try:body=error.response.json()
+            except ValueError:body={}
+            detail=body.get("error",{}) if isinstance(body,dict) else {}
+            message=detail.get("message","") if isinstance(detail,dict) else str(detail)
+            if "api key" in message.lower() and any(word in message.lower() for word in ("incorrect","invalid")):
+                return "invalid API key (HTTP 400)"
+        if status in (401,403):return f"credentials or access denied (HTTP {status})"
+        if status in (402,429):return f"quota, billing or rate limit (HTTP {status})"
+        return f"provider HTTP {status}"
+    if isinstance(error,httpx.HTTPError):return "provider connection error"
+    if isinstance(error,ValidationError):
+        errors=error.errors(include_input=False,include_context=False)
+        return "structured response validation failed: " + "; ".join(str(item["loc"])+" "+item["type"] for item in errors[:4])
+    if isinstance(error,ValueError) and str(error)=="AI must supply observable completion checks":
+        return "completion criteria are not observable"
+    return "response parsing or validation failed"
+
+
 class AIService:
     def __init__(self, transport=None):
         self.transport = transport
 
-    def _call(self, provider, key, payload):
-        schema = AIResult.model_json_schema()
-        prompt = INSTRUCTIONS + "\nTask data:\n" + json.dumps(payload, ensure_ascii=False)
-        with httpx.Client(timeout=float(ai_settings()["AI_TIMEOUT_SECONDS"]), transport=self.transport) as client:
+    def _call(self, provider, key, payload, response_model=AIResult, instructions=INSTRUCTIONS, grounded=False, model=None):
+        schema = response_model.model_json_schema()
+        prompt = instructions + "\nTask data:\n" + json.dumps(payload, ensure_ascii=False)
+        if grounded:
+            prompt += "\nReturn JSON only, without a Markdown fence, matching this schema: " + json.dumps(schema)
+        with httpx.Client(timeout=float(ai_settings()["AI_SEARCH_TIMEOUT_SECONDS" if grounded else "AI_TIMEOUT_SECONDS"]), transport=self.transport) as client:
             if provider == "gemini":
-                model = ai_settings()["GEMINI_MODEL"]
-                response = client.post(
-                    f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent",
-                    headers={"x-goog-api-key": key},
-                    json={"contents": [{"role": "user", "parts": [{"text": prompt}]}],
-                          "generationConfig": {"temperature": 0.1, "maxOutputTokens": 7000,
-                              "thinkingConfig": {"thinkingBudget": 0},
-                              "responseMimeType": "application/json", "responseJsonSchema": schema}})
+                model = model or ai_settings()["GEMINI_MODEL"]
+                config={"temperature":0.1,"maxOutputTokens":7000,"thinkingConfig":{"thinkingBudget":0}}
+                body={"contents":[{"role":"user","parts":[{"text":prompt}]}],"generationConfig":config}
+                if grounded:body["tools"]=[{"google_search":{}}]
+                else:config.update(responseMimeType="application/json",responseJsonSchema=schema)
+                response=client.post(f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent",headers={"x-goog-api-key":key},json=body)
             else:
-                response = client.post("https://api.x.ai/v1/chat/completions",
-                    headers={"Authorization": "Bearer " + key},
-                    json={"model": ai_settings()["GROK_MODEL"],
-                          "messages": [{"role": "system", "content": INSTRUCTIONS},
-                                       {"role": "user", "content": json.dumps(payload, ensure_ascii=False)}],
-                          "temperature": 0.1, "max_tokens": 7000,
-                          "response_format": {"type": "json_schema", "json_schema": {
-                              "name": "onepath_result", "strict": True, "schema": schema}}})
+                # Groq strict output requires every object property to be required.
+                def strict_schema(node):
+                    if isinstance(node,dict):
+                        node.pop("default",None)
+                        if node.get("type")=="object":
+                            node["additionalProperties"]=False
+                            node["required"]=list(node.get("properties",{}))
+                        for value in list(node.values()):strict_schema(value)
+                    elif isinstance(node,list):
+                        for value in node:strict_schema(value)
+                strict_schema(schema)
+                body={"model":model or ai_settings()["GROQ_MODEL"],"messages":[{"role":"system","content":instructions},{"role":"user","content":prompt if grounded else json.dumps(payload,ensure_ascii=False)}],
+                    "temperature":0.1,"reasoning_effort":"low","max_completion_tokens":7000}
+                if grounded:
+                    body.update(tools=[{"type":"browser_search"}],tool_choice="required")
+                else:body["response_format"]={"type":"json_schema","json_schema":{"name":"onepath_result","strict":True,"schema":schema}}
+                response=client.post("https://api.groq.com/openai/v1/chat/completions",headers={"Authorization":"Bearer "+key},json=body)
         if response.status_code in (401, 402, 403, 429):
             with LOCK: COOLDOWNS[provider] = time.monotonic() + 600
         response.raise_for_status()
         data = response.json()
         if provider == "gemini":
-            text = "".join(part.get("text", "") for part in data["candidates"][0]["content"]["parts"] if not part.get("thought"))
+            text="".join(part.get("text","") for part in data["candidates"][0]["content"]["parts"] if not part.get("thought"))
+            citations=[chunk["web"]["uri"] for chunk in data["candidates"][0].get("groundingMetadata",{}).get("groundingChunks",[]) if chunk.get("web",{}).get("uri")]
         else:
-            text = data["choices"][0]["message"]["content"]
-        return AIResult.model_validate_json(text)
+            message=data["choices"][0]["message"]
+            text=message["content"]
+            citations=[row["url"] for tool in message.get("executed_tools",[]) for row in (tool.get("search_results") or {}).get("results",[]) or [] if isinstance(row,dict) and row.get("url")] if grounded else []
+        if grounded:
+            start=text.find("{");end=text.rfind("}")
+            if start<0 or end<start:raise ValueError("Missing search result JSON")
+            text=text[start:end+1]
+        result=response_model.model_validate_json(text)
+        if grounded:result._grounding_urls=list(dict.fromkeys(citations))[:12]
+        return result
 
-    def run(self, task, data, validate=None):
+    def run(self, task, data, validate=None, *, response_model=AIResult, instructions=INSTRUCTIONS, grounded=False):
         attempts = []
-        for provider, env in [("gemini", "GEMINI_API_KEY"), ("grok", "GROK_API_KEY")]:
+        settings=ai_settings()
+        models=[("gemini","GEMINI_API_KEY",settings["GEMINI_MODEL"]),("groq","GROQ_API_KEY",settings["GROQ_MODEL"])]
+        if settings["GROQ_FALLBACK_MODEL"] and settings["GROQ_FALLBACK_MODEL"]!=settings["GROQ_MODEL"]:
+            models.append(("groq","GROQ_API_KEY",settings["GROQ_FALLBACK_MODEL"]))
+        for provider, env, model in models:
             key = ai_settings()[env]
             with LOCK: cooling = COOLDOWNS.get(provider, 0) > time.monotonic()
             if not key or cooling:
                 attempts.append(provider + (": cooling down after quota/access error" if cooling else ": not configured"))
                 continue
             try:
-                result = self._call(provider, key, {"task": task, **data})
+                result = self._call(provider, key, {"task": task, **data}, response_model=response_model, instructions=instructions, grounded=grounded, model=model)
                 if validate: validate(result)
-                return result, {"provider": provider, "mode": "AI-enhanced", "detail": "; ".join(attempts) or "Validated structured output"}
-            except (httpx.HTTPError, ValueError, KeyError, IndexError, TypeError) as error:
+                return result, {"provider": provider, "model":model, "mode": "AI-enhanced", "detail": "; ".join(attempts) or "Validated structured output"}
+            except (httpx.HTTPError, ValueError, KeyError, IndexError, TypeError, AttributeError) as error:
                 # Deliberately avoid logging provider bodies, credentials or student text.
-                logger.info("%s AI task failed: %s", provider, type(error).__name__)
-                attempts.append(provider + ": unavailable or invalid response")
+                reason=failure_reason(error)
+                logger.warning("%s AI task %s failed: %s", provider, task, reason)
+                attempts.append(provider + ": " + reason)
         return None, {"provider": "none", "mode": "Rule-based", "detail": "; ".join(attempts) + ". Deterministic guidance remains available."}
 
 

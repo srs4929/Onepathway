@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import DirectionFinderPage from "./DirectionFinderPage";
+import GoalBuilderPage from "./GoalBuilderPage";
 import DashboardSidebar from "../components/dashboard/DashboardSidebar";
 import DashboardHeader from "../components/dashboard/DashboardHeader";
 import DashboardOverview from "../components/dashboard/DashboardOverview";
@@ -40,7 +41,11 @@ export default function DashboardPage({
       window.location.hash = isExample ? "example-directions" : "directions";
       return;
     }
-    if (view === "directions")
+    if (section === "goal") {
+      window.location.hash = isExample ? "example-goals" : "goals";
+      return;
+    }
+    if (view !== "overview")
       window.location.hash = isExample ? "example" : "dashboard";
     setActiveSection(section);
     if (section === "overview") window.scrollTo({ top: 0 });
@@ -58,7 +63,13 @@ export default function DashboardPage({
         profile={profile}
         isExample={isExample}
         isOpen={menuOpen}
-        activeSection={view === "directions" ? "direction" : activeSection}
+        activeSection={
+          view === "directions"
+            ? "direction"
+            : view === "goals"
+              ? "goal"
+              : activeSection
+        }
         onNavigate={navigateSection}
         onClose={() => setMenuOpen(false)}
         onLogout={onLogout}
@@ -67,7 +78,13 @@ export default function DashboardPage({
         <DashboardHeader
           profile={profile}
           isExample={isExample}
-          pageTitle={view === "directions" ? "Direction Finder" : "Overview"}
+          pageTitle={
+            view === "directions"
+              ? "Direction Finder"
+              : view === "goals"
+                ? "Goal Builder"
+                : "Overview"
+          }
           isMenuOpen={menuOpen}
           onMenuToggle={() => setMenuOpen(!menuOpen)}
           profileMenuRef={profileMenuRef}
@@ -93,6 +110,8 @@ export default function DashboardPage({
           )}
           {view === "directions" ? (
             <DirectionFinderPage profile={profile} isExample={isExample} />
+          ) : view === "goals" ? (
+            <GoalBuilderPage profile={profile} isExample={isExample} />
           ) : (
             <>
               <section className="dash-welcome">
@@ -112,7 +131,10 @@ export default function DashboardPage({
                   Grow at your own pace
                 </span>
               </section>
-              <DashboardOverview onNavigate={navigateSection} />
+              <DashboardOverview
+                onNavigate={navigateSection}
+                studentId={isExample ? null : profile.id}
+              />
               <section
                 className="dash-next-action"
                 aria-labelledby="next-action-heading"

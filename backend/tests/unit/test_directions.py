@@ -65,7 +65,7 @@ class DirectionFinderTests(unittest.TestCase):
         def unavailable(request):
             calls.append(str(request.url))
             return httpx.Response(429,json={"error":"quota"})
-        with patch.dict("os.environ",{"GEMINI_API_KEY":"test", "GROK_API_KEY":"test"}):
+        with patch.dict("os.environ",{"GEMINI_API_KEY":"test", "GROQ_API_KEY":"test"}):
             service=AIService(httpx.MockTransport(unavailable))
             result,status=service.run("interpret",{})
             self.assertIsNone(result);self.assertEqual(status["mode"],"Rule-based")
@@ -76,16 +76,16 @@ class DirectionFinderTests(unittest.TestCase):
             self.assertEqual(len(recommendation.recommendations),5)
             self.assertEqual(recommendation.ai_status["mode"],"Rule-based")
 
-    def test_invalid_gemini_output_uses_valid_grok_schema(self):
+    def test_invalid_gemini_output_uses_valid_groq_schema(self):
         calls=[]
         payload={"facts":[],"explanations":[],"ambiguities":[],"reflection_summary":"","reflection_questions":[]}
         def provider(request):
             calls.append(str(request.url))
             if "googleapis" in str(request.url):return httpx.Response(200,json={"candidates":[{"content":{"parts":[{"text":"not json"}]}}]})
             return httpx.Response(200,json={"choices":[{"message":{"content":json.dumps(payload)}}]})
-        with patch.dict("os.environ",{"GEMINI_API_KEY":"test", "GROK_API_KEY":"test"}):
+        with patch.dict("os.environ",{"GEMINI_API_KEY":"test", "GROQ_API_KEY":"test"}):
             _,status=AIService(httpx.MockTransport(provider)).run("interpret",{})
-            self.assertEqual(status["provider"],"grok")
+            self.assertEqual(status["provider"],"groq")
             self.assertEqual(len(calls),2)
 
     def test_ai_cannot_promote_aspiration_to_skill(self):

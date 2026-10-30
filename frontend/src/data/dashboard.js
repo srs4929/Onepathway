@@ -26,7 +26,7 @@ export const dashboardSections = [
     icon: "goal",
     description: "Turn a direction into steps that fit your schedule.",
     preview:
-      "Goal planning and milestones will be available in a later stage. Your available time will shape the plan.",
+      "Choose any saved direction, another skill, or an independent goal. Build an editable plan that fits your time.",
   },
   {
     id: "opportunity",

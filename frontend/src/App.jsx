@@ -15,7 +15,7 @@ export default function App() {
 
   useEffect(() => {
     if (
-      ["dashboard", "directions"].includes(route) &&
+      ["dashboard", "directions", "goals"].includes(route) &&
       getRoute() === route &&
       !profile
     ) {
@@ -28,6 +28,8 @@ export default function App() {
     "example",
     "directions",
     "example-directions",
+    "goals",
+    "example-goals",
   ].includes(route);
 
   return (
@@ -73,7 +75,24 @@ export default function App() {
             view="directions"
           />
         )}
-        {["dashboard", "directions"].includes(route) && !profile && (
+        {route === "goals" && profile && (
+          <DashboardPage
+            key="goals"
+            profile={profile}
+            onLogout={logout}
+            view="goals"
+          />
+        )}
+        {route === "example-goals" && (
+          <DashboardPage
+            key="example-goals"
+            profile={exampleStudent}
+            isExample
+            onLogout={logout}
+            view="goals"
+          />
+        )}
+        {["dashboard", "directions", "goals"].includes(route) && !profile && (
           <p className="section-shell" role="status">
             Taking you to Login&#8230;
           </p>
