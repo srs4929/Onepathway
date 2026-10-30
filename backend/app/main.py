@@ -1,0 +1,24 @@
+"""Compose the OnePath API and its middleware and routers."""
+from fastapi import FastAPI
+from fastapi.middleware.cors import CORSMiddleware
+
+from app.api.routes.students import router as students_router
+from app.core.config import frontend_origins
+
+app = FastAPI(
+    title="OnePath API",
+    description="Hackathon prototype: email matching is not authentication.",
+)
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=frontend_origins(),
+    allow_credentials=False,
+    allow_methods=["GET", "POST"],
+    allow_headers=["Content-Type"],
+)
+app.include_router(students_router)
+
+
+@app.get("/")
+def home():
+    return {"message": "OnePath API is running"}

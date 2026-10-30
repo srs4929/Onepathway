@@ -1,16 +1,4 @@
-from fastapi import FastAPI
-from fastapi.middleware.cors import CORSMiddleware
+"""Uvicorn entry point; application code lives in app/."""
+from app.main import app
 
-app = FastAPI(title="OnePath API")
-
-app.add_middleware(
-    CORSMiddleware,
-    allow_origins=["http://localhost:5173"],
-    allow_credentials=True,
-    allow_methods=["*"],
-    allow_headers=["*"],
-)
-
-@app.get("/")
-def home():
-    return {"message": "OnePath API is running"}
+__all__ = ["app"]
