@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import DirectionFinderPage from "./DirectionFinderPage";
 import DashboardSidebar from "../components/dashboard/DashboardSidebar";
 import DashboardHeader from "../components/dashboard/DashboardHeader";
 import DashboardOverview from "../components/dashboard/DashboardOverview";
@@ -10,8 +11,8 @@ export default function DashboardPage({
   isExample,
   notice,
   onLogout,
+  view = "overview",
 }) {
-  const [showStart, setShowStart] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const [activeSection, setActiveSection] = useState("overview");
   const profileMenuRef = useRef(null);
@@ -35,6 +36,12 @@ export default function DashboardPage({
       profileMenuRef.current.querySelector("summary")?.focus();
       return;
     }
+    if (section === "direction") {
+      window.location.hash = isExample ? "example-directions" : "directions";
+      return;
+    }
+    if (view === "directions")
+      window.location.hash = isExample ? "example" : "dashboard";
     setActiveSection(section);
     if (section === "overview") window.scrollTo({ top: 0 });
     else
@@ -51,7 +58,7 @@ export default function DashboardPage({
         profile={profile}
         isExample={isExample}
         isOpen={menuOpen}
-        activeSection={activeSection}
+        activeSection={view === "directions" ? "direction" : activeSection}
         onNavigate={navigateSection}
         onClose={() => setMenuOpen(false)}
         onLogout={onLogout}
@@ -60,6 +67,7 @@ export default function DashboardPage({
         <DashboardHeader
           profile={profile}
           isExample={isExample}
+          pageTitle={view === "directions" ? "Direction Finder" : "Overview"}
           isMenuOpen={menuOpen}
           onMenuToggle={() => setMenuOpen(!menuOpen)}
           profileMenuRef={profileMenuRef}
@@ -83,122 +91,117 @@ export default function DashboardPage({
               {notice}
             </div>
           )}
-          <section className="dash-welcome">
-            <div>
-              <p className="dash-kicker">YOUR SPACE TO MOVE FORWARD</p>
-              <h1>
-                Welcome back, {profile.full_name.split(" ")[0]}
-                <span>.</span>
-              </h1>
-              <p>
-                A little curiosity. A manageable next step. A path that feels
-                like you.
-              </p>
-            </div>
-            <span className="dash-welcome-tag">
-              <DashboardIcon name="leaf" size={16} />
-              Grow at your own pace
-            </span>
-          </section>
-          <DashboardOverview onNavigate={navigateSection} />
-          <section
-            className="dash-next-action"
-            aria-labelledby="next-action-heading"
-          >
-            <div className="dash-next-copy">
-              <span className="dash-next-label">
-                <span />
-                YOUR NEXT STEP
-              </span>
-              <h2 id="next-action-heading">
-                Your next direction starts
-                <br className="dash-desktop-break" /> with a little curiosity.
-              </h2>
-              <p>
-                Explore possibilities that fit your interests, strengths and the
-                life you want to build.
-              </p>
-              <button
-                className="dash-primary-button"
-                onClick={() => setShowStart(!showStart)}
-                aria-expanded={showStart}
-                aria-controls="direction-start-preview"
-              >
-                {showStart ? "Hide next-step preview" : "Discover Directions"}
-                <DashboardIcon name="arrow" size={17} />
-              </button>
-            </div>
-            <div className="dash-next-aside">
-              <span className="dash-next-icon">
-                <DashboardIcon name="direction" size={30} />
-              </span>
-              <strong>Start with you.</strong>
-              <p>
-                Explore more than one possibility.
-                <br />
-                You do not have to decide everything today.
-              </p>
-              <span className="dash-next-availability">
-                Direction Finder is coming next
-              </span>
-            </div>
-            {showStart && (
-              <div
-                className="dash-start-preview"
-                id="direction-start-preview"
-                role="status"
-              >
-                <strong>Direction Finder is coming next.</strong>
-                <p>
-                  Think about an activity you enjoy, a skill you want to grow,
-                  and your available time each week. No direction analysis is
-                  running yet.
-                </p>
-              </div>
-            )}
-          </section>
-          <div className="dash-lower-grid">
-            <DashboardWorkspace
-              selected={activeSection}
-              onSelect={navigateSection}
-            />
-            <aside className="dash-personal-space">
-              <div className="dash-section-heading">
+          {view === "directions" ? (
+            <DirectionFinderPage profile={profile} isExample={isExample} />
+          ) : (
+            <>
+              <section className="dash-welcome">
                 <div>
-                  <h2>Your next small step</h2>
-                  <p>Keep it simple to begin.</p>
-                </div>
-                <DashboardIcon name="leaf" size={19} />
-              </div>
-              <div className="dash-reflection">
-                <span className="dash-reflection-label">
-                  A QUESTION TO SIT WITH
-                </span>
-                <h3>
-                  What is something you enjoy enough to want to try again?
-                </h3>
-                <p>
-                  You do not need an answer yet. Just notice what comes to mind.
-                </p>
-                <div className="dash-reflection-footer">
-                  <span className="dash-small-dot" />
-                  For reflection, at your own pace
-                </div>
-              </div>
-              <div className="dash-activity-empty">
-                <span className="dash-empty-icon">
-                  <DashboardIcon name="progress" size={19} />
-                </span>
-                <div>
-                  <strong>A fresh start</strong>
+                  <p className="dash-kicker">YOUR SPACE TO MOVE FORWARD</p>
+                  <h1>
+                    Welcome back, {profile.full_name.split(" ")[0]}
+                    <span>.</span>
+                  </h1>
                   <p>
-                    Your activity will appear here as journey tracking becomes
-                    available.
+                    A little curiosity. A manageable next step. A path that
+                    feels like you.
                   </p>
                 </div>
+                <span className="dash-welcome-tag">
+                  <DashboardIcon name="leaf" size={16} />
+                  Grow at your own pace
+                </span>
+              </section>
+              <DashboardOverview onNavigate={navigateSection} />
+              <section
+                className="dash-next-action"
+                aria-labelledby="next-action-heading"
+              >
+                <div className="dash-next-copy">
+                  <span className="dash-next-label">
+                    <span />
+                    YOUR NEXT STEP
+                  </span>
+                  <h2 id="next-action-heading">
+                    Your next direction starts
+                    <br className="dash-desktop-break" /> with a little
+                    curiosity.
+                  </h2>
+                  <p>
+                    Explore possibilities that fit your interests, strengths and
+                    the life you want to build.
+                  </p>
+                  <button
+                    className="dash-primary-button"
+                    onClick={() => navigateSection("direction")}
+                  >
+                    Discover Directions
+                    <DashboardIcon name="arrow" size={17} />
+                  </button>
+                  <span className="dash-mobile-availability">
+                    Explore several possibilities, without committing
+                  </span>
+                </div>
+                <div className="dash-next-aside">
+                  <span className="dash-next-icon">
+                    <DashboardIcon name="direction" size={30} />
+                  </span>
+                  <strong>Start with you.</strong>
+                  <p>
+                    Explore more than one possibility.
+                    <br />
+                    You do not have to decide everything today.
+                  </p>
+                  <span className="dash-next-availability">
+                    Explore several possibilities, without committing
+                  </span>
+                </div>
+              </section>
+              <div className="dash-lower-grid">
+                <DashboardWorkspace
+                  selected={activeSection}
+                  onSelect={navigateSection}
+                />
+                <aside className="dash-personal-space">
+                  <div className="dash-section-heading">
+                    <div>
+                      <h2>Your next small step</h2>
+                      <p>Keep it simple to begin.</p>
+                    </div>
+                    <DashboardIcon name="leaf" size={19} />
+                  </div>
+                  <div className="dash-reflection">
+                    <span className="dash-reflection-label">
+                      A QUESTION TO SIT WITH
+                    </span>
+                    <h3>
+                      What is something you enjoy enough to want to try again?
+                    </h3>
+                    <p>
+                      You do not need an answer yet. Just notice what comes to
+                      mind.
+                    </p>
+                    <div className="dash-reflection-footer">
+                      <span className="dash-small-dot" />
+                      For reflection, at your own pace
+                    </div>
+                  </div>
+                  <div className="dash-activity-empty">
+                    <span className="dash-empty-icon">
+                      <DashboardIcon name="progress" size={19} />
+                    </span>
+                    <div>
+                      <strong>A fresh start</strong>
+                      <p>
+                        Your activity will appear here as journey tracking
+                        becomes available.
+                      </p>
+                    </div>
+                  </div>
+                </aside>
               </div>
-            </aside>
-          </div>
+            </>
+          )}
           <footer className="dash-footer">
             <span>
               OnePath <span className="dash-footer-dot">/</span> Your path, at

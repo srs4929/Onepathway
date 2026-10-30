@@ -1,6 +1,14 @@
 import { useEffect, useState } from "react";
 
-const routes = ["landing", "register", "login", "dashboard", "example"];
+const routes = [
+  "landing",
+  "register",
+  "login",
+  "dashboard",
+  "example",
+  "directions",
+  "example-directions",
+];
 
 export function getRoute() {
   const route = window.location.hash.slice(1);

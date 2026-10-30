@@ -29,12 +29,12 @@ class ProfileStore:
         self.key = key
         self.transport = transport
 
-    def request(self, method: str, **kwargs):
+    def request(self, method: str, *, table="student_profiles", **kwargs):
         try:
             with httpx.Client(timeout=15, transport=self.transport) as client:
                 response = client.request(
                     method,
-                    self.url,
+                    self.url.rsplit("/", 1)[0] + "/" + table,
                     headers={
                         "apikey": self.key,
                         "Authorization": "Bearer " + self.key,

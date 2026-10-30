@@ -769,6 +769,60 @@
 .dash-menu-backdrop {
   display: none;
 }
+/* Keep small interface copy readable without making the workspace bulky. */
+.dash-nav button {
+  font-size: 13px;
+}
+.dash-welcome h1 + p {
+  font-size: 13px;
+}
+.dash-widget-title > span {
+  font-size: 12px;
+}
+.dash-widget > p {
+  font-size: 12px;
+  color: #7b8375;
+}
+.dash-widget > button {
+  font-size: 11px;
+}
+.dash-next-copy > p {
+  font-size: 13px;
+}
+.dash-next-aside > p {
+  font-size: 11px;
+}
+.dash-next-availability {
+  font-size: 9px;
+}
+.dash-primary-button {
+  font-size: 12px !important;
+}
+.dash-section-heading p {
+  font-size: 12px;
+  color: #7e8974;
+}
+.dash-feature-copy > strong {
+  font-size: 13px;
+}
+.dash-feature-copy > span {
+  font-size: 11px;
+  color: #7d8973;
+}
+.dash-coming-label {
+  font-size: 9px;
+}
+.dash-reflection > p {
+  font-size: 12px;
+  color: #7c886d;
+}
+.dash-activity-empty p {
+  font-size: 11px;
+}
+.dash-mobile-availability {
+  display: none;
+}
+
 @media (min-width: 1550px) {
   .dash-content {
     padding-top: 40px;
@@ -1057,5 +1111,14 @@
 @media (prefers-reduced-motion: reduce) {
   .dashboard-app * {
     scroll-behavior: auto;
+  }
+}
+
+@media (max-width: 700px) {
+  .dash-mobile-availability {
+    display: block;
+    margin-top: 10px;
+    font-size: 9px;
+    color: #b1c29f;
   }
 }

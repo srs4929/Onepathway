@@ -7,7 +7,7 @@ export default function DashboardWorkspace({ selected, onSelect }) {
       <div className="dash-section-heading">
         <div>
           <h2 id="workspace-heading">Your exploration toolkit</h2>
-          <p>Everything connects to what you discover about yourself.</p>
+          <p>Start with Direction Finder. Build your journey from there.</p>
         </div>
         <span className="dash-muted-label">5 connected stages</span>
       </div>
@@ -34,7 +34,9 @@ export default function DashboardWorkspace({ selected, onSelect }) {
                 <strong>{section.title}</strong>
                 <span>{section.description}</span>
               </span>
-              <span className="dash-coming-label">Coming soon</span>
+              <span className="dash-coming-label">
+                {section.id === "direction" ? "Explore now" : "Coming soon"}
+              </span>
               <DashboardIcon name="chevron" size={16} />
             </button>
             {selected === section.id && (

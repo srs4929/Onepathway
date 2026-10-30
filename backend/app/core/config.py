@@ -16,3 +16,9 @@ def supabase_credentials() -> tuple[str, str]:
     url = os.getenv("SUPABASE_URL", "").strip()
     key = os.getenv("SUPABASE_SERVICE_ROLE_KEY") or os.getenv("SUPABASE_KEY", "")
     return url, key
+
+
+def ai_settings() -> dict[str, str]:
+    """Backend-only settings; absent keys leave deterministic matching available."""
+    defaults = {"GEMINI_API_KEY":"", "GROK_API_KEY":"", "GEMINI_MODEL":"gemini-2.5-flash", "GROK_MODEL":"grok-4.7", "AI_TIMEOUT_SECONDS":"18"}
+    return {name:os.getenv(name,default).strip() for name,default in defaults.items()}

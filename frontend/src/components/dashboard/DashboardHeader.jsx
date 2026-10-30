@@ -8,6 +8,7 @@ export default function DashboardHeader({
   onMenuToggle,
   profileMenuRef,
   menuButtonRef,
+  pageTitle = "Overview",
 }) {
   return (
     <header
@@ -31,7 +32,7 @@ export default function DashboardHeader({
         <span className="dash-breadcrumb">
           My workspace <span>/</span>
         </span>
-        <strong>Overview</strong>
+        <strong>{pageTitle}</strong>
       </div>
       <div className="dash-topbar-actions">
         <span className="dash-prototype-badge">

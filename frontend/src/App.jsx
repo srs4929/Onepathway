@@ -14,12 +14,21 @@ export default function App() {
   const { profile, notice, identified, logout } = useStudentSession(navigate);
 
   useEffect(() => {
-    if (route === "dashboard" && getRoute() === "dashboard" && !profile) {
+    if (
+      ["dashboard", "directions"].includes(route) &&
+      getRoute() === route &&
+      !profile
+    ) {
       window.location.hash = "login";
     }
   }, [route, profile]);
 
-  const isDashboard = route === "dashboard" || route === "example";
+  const isDashboard = [
+    "dashboard",
+    "example",
+    "directions",
+    "example-directions",
+  ].includes(route);
 
   return (
     <>
@@ -47,7 +56,24 @@ export default function App() {
         {route === "example" && (
           <DashboardPage profile={exampleStudent} isExample onLogout={logout} />
         )}
-        {route === "dashboard" && !profile && (
+        {route === "directions" && profile && (
+          <DashboardPage
+            key="directions"
+            profile={profile}
+            onLogout={logout}
+            view="directions"
+          />
+        )}
+        {route === "example-directions" && (
+          <DashboardPage
+            key="example-directions"
+            profile={exampleStudent}
+            isExample
+            onLogout={logout}
+            view="directions"
+          />
+        )}
+        {["dashboard", "directions"].includes(route) && !profile && (
           <p className="section-shell" role="status">
             Taking you to Login&#8230;
           </p>
