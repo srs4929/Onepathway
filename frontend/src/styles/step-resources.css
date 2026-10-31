@@ -1,0 +1,12 @@
+.step-resources { border-top: 1px solid #dce5d5; margin-top: 22px; padding-top: 18px; }
+.goal-builder .step-resources h4, .step-resources h4 { font-size: var(--lp-subheading, 17px); font-weight: 600; line-height: 1.4; margin: 0 0 14px; color: #243d35; }
+.step-resource { padding: 0 0 16px; }
+.step-resource + .step-resource { border-top: 1px solid #e5ebde; padding-top: 16px; }
+.step-resource-title { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; }
+.step-resource-title strong { font-size: var(--lp-body, 16px); font-weight: 600; color: #2c4c36; }
+.step-resource-type { border-radius: 16px; padding: 2px 9px; background: #edf3e5; color: #47633d; font-size: var(--lp-helper, 14px); text-transform: capitalize; }
+.goal-builder .step-resources .step-resource p, .step-resources .step-resource p { font-size: var(--lp-label, 15px); line-height: 1.6; margin: 7px 0 10px; color: #53694d; }
+.step-resource a { display: inline-flex; align-items: center; gap: 7px; color: #2d623f; font-size: var(--lp-label, 15px); font-weight: 600; text-decoration: underline; text-underline-offset: 4px; padding-block: 5px; }
+.step-resource a:hover { color: #203e2a; }
+.step-resource a:focus-visible { outline: 3px solid #b08442; outline-offset: 3px; border-radius: 3px; }
+.goal-builder .step-resources .step-resources-own, .step-resources .step-resources-own { color: #5b6e53; font-size: var(--lp-helper, 14px); margin: 0; line-height: 1.5; }

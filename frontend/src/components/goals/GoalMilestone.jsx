@@ -1,3 +1,4 @@
+import StepResources from "./StepResources";
 export default function GoalMilestone({
   milestone: m,
   index,
@@ -7,6 +8,9 @@ export default function GoalMilestone({
   onRemove,
   onStatus,
   onToggleTask,
+  onMove,
+  canMoveUp,
+  canMoveDown,
   busy,
 }) {
   const edit = (field, value) => onEdit(m.id, field, value);
@@ -99,6 +103,10 @@ export default function GoalMilestone({
   return (
     <article className="goal-milestone">
       <header>
+        {editable && onMove && <div className="goal-reorder-controls" aria-label={`Reorder ${m.title}`}>
+          <button type="button" className="finder-small-button" aria-label={`Move ${m.title} up`} disabled={busy || !canMoveUp} onClick={() => onMove(m.id, -1)}>Move up</button>
+          <button type="button" className="finder-small-button" aria-label={`Move ${m.title} down`} disabled={busy || !canMoveDown} onClick={() => onMove(m.id, 1)}>Move down</button>
+        </div>}
         <span className="goal-milestone-number">{index + 1}</span>
         {onStatus ? (
           <label>
@@ -134,6 +142,10 @@ export default function GoalMilestone({
               onChange={(e) => edit("title", e.target.value)}
             />
           </label>
+          <label>
+            Milestone description
+            <textarea rows={3} maxLength={1500} disabled={busy} value={m.description} onChange={e => edit("description", e.target.value)} />
+          </label>
           {checklist}
           <div className="goal-input-grid">
             <label>
@@ -158,7 +170,7 @@ export default function GoalMilestone({
             </label>
           </div>
           <label>
-            How you'll know it's complete (one check per line)
+            What you'll be able to do (one outcome per line)
             <textarea
               rows={3}
               value={m.completion_criteria.join("\n")}
@@ -185,7 +197,7 @@ export default function GoalMilestone({
           <p className="goal-metadata">
             {m.estimated_hours} hours &middot; Target: {m.deadline}
           </p>
-          <h4>How you'll know it's complete</h4>
+          <h4>What you'll be able to do</h4>
           <ul>
             {m.completion_criteria.map((v, n) => (
               <li key={n}>{v}</li>
@@ -193,24 +205,7 @@ export default function GoalMilestone({
           </ul>
         </>
       )}
-      {m.resource_ids.some((id) => resources[id]) && (
-        <div className="goal-milestone-resources">
-          <h4>Learn how to do this step</h4>
-          {m.resource_ids.map(
-            (id) =>
-              resources[id] && (
-                <p key={id}>
-                  <a href={resources[id].url} target="_blank" rel="noreferrer">
-                    {resources[id].title}
-                  </a>
-                  <br />
-                  <small>{resources[id].usage}</small>
-                </p>
-              ),
-          )}
-          <small>You can choose your own resources as well.</small>
-        </div>
-      )}
+      <StepResources resourceIds={m.resource_ids} resources={resources} />
     </article>
   );
 }

@@ -1,0 +1,6 @@
+.onepath-guide { display: flex; align-items: start; gap: 13px; padding: 14px 16px; background: #f0f5e9; border-left: 3px solid #a1bb80; border-radius: 9px; margin: 14px 0 20px; }
+.onepath-guide .pd-assistant-avatar { flex: 0 0 45px; width: 45px; height: 50px; }
+.onepath-guide > div { min-width: 0; }
+.onepath-guide strong { font-size: 14px; color: #395a3b; font-weight: 600; }
+.goal-builder .onepath-guide p, .onepath-guide p { font-size: 14px; font-weight: 400; line-height: 1.6; color: #4f6546; margin: 4px 0 0; }
+@media(max-width:460px) { .onepath-guide { padding: 12px; gap: 10px; } .onepath-guide .pd-assistant-avatar { flex-basis: 38px; width: 38px; height: 43px; } }

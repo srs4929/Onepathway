@@ -142,7 +142,7 @@ test("checklists survive reload, uncheck, and never complete milestones automati
   await expect(page.getByRole("checkbox")).toHaveCount(4);
   await expect(
     page.getByRole("heading", {
-      name: "How you'll know it's complete",
+      name: "What you'll be able to do",
       exact: true,
     }),
   ).toHaveCount(2);

@@ -17,15 +17,25 @@ OBSERVABLE_ACTION = re.compile(
     r"(?:creat|produc|complet|demonstrat|compar|analyz|calculat|summariz|explain|"
     r"annotat|solv|revis|prepar|evaluat|compil|rehears|select|includ)(?:e|es|ed|ing)?|"
     r"(?:submit|record|present|list|identify|test|document|publish|review|draft|collect|deliver)(?:s|ed|ing)?|"
-    r"submitt(?:ed|ing)|identified|choos(?:e|es|ing)|chosen|chose|export(?:s|ed|ing)?|sav(?:e|es|ed|ing)|design(?:s|ed|ing)?|read|reads|reading|outlin(?:e|es|ed|ing)|estimat(?:e|es|ed|ing)|refin(?:e|es|ed|ing))\b", re.I,
+    r"submitt(?:ed|ing)|identified|choos(?:e|es|ing)|chosen|chose|export(?:s|ed|ing)?|sav(?:e|es|ed|ing)|design(?:s|ed|ing)?|describ(?:e|es|ed|ing)|read|reads|reading|outlin(?:e|es|ed|ing)|estimat(?:e|es|ed|ing)|refin(?:e|es|ed|ing))\b", re.I,
 )
 ARTIFACT = re.compile(r"\b(?:presentation|script|recording|report|outline|prototype|budget|lesson|portfolio|case study|timing|notes|diagram|chart|brief|proposal|checklist|dataset|worksheet|poster|posters|sketch|design|file|application|model|analysis|feedback|plan)\b",re.I)
 MENTAL_STATE = re.compile(r"\b(?:understand|understands|understanding|know|knows|learn|learning|feel|feels|think|believe|familiar|confident)\b",re.I)
 
 
+# Completion depends on the student's own work, not another person's selection decision.
+EXTERNAL_OUTCOME = re.compile(
+    r"\b(?:get(?:ting)?|be(?:ing)?|become|becoming)\s+(?:hired|employed|accepted|admitted|selected)\b|"
+    r"\b(?:get(?:ting)?|receiv(?:e|es|ed|ing)|secur(?:e|es|ed|ing)|obtain(?:s|ed|ing)?|land(?:s|ed|ing)?)\s+"
+    r"(?:(?:a|an|the)\s+)?(?:job|internship|employment|admission|offer|acceptance|scholarship)\b|"
+    r"\bwin(?:s|ning)?\s+(?:(?:a|an|the)\s+)?(?:competition|contest|hackathon|award|prize)\b",
+    re.I,
+)
+
+
 def measurable(criteria):
     return bool(criteria) and all(
-        isinstance(item,str) and bool(item.strip()) and (
+        isinstance(item,str) and bool(item.strip()) and not EXTERNAL_OUTCOME.search(item) and (
             OBSERVABLE_ACTION.search(item)
             or re.search(r"\d+\s+(pages|screens|tests|examples|sources|minutes|artifacts|questions)\b",item,re.I)
             or (len(item.split())>=4 and ARTIFACT.search(item) and not MENTAL_STATE.search(item))
@@ -49,12 +59,12 @@ def evaluate(input,plan,as_of=None):
     if deadline is None:issues.append("Choose a date to finish your goal.")
     elif deadline<=start:issues.append("Your finish date has passed or leaves no time. Choose a later date.")
     if hours<=0:issues.append("Add how many hours you can spend each week.")
-    if not measurable(plan.completion_criteria):issues.append("Say what you will make or do to show the goal is finished.")
+    if not measurable(plan.completion_criteria):issues.append("Choose an outcome you can demonstrate yourself, such as creating a report or explaining two ideas.")
     if remaining>capacity+0.001:issues.append(f"These steps need about {remaining:g} hours, but you have {capacity:.1f} hours before your finish date.")
     previous=None;cumulative=0
     for milestone in plan.milestones:
         problems=[]
-        if not measurable(milestone.completion_criteria):problems.append("Add what you will make or do to show this step is finished.")
+        if not measurable(milestone.completion_criteria):problems.append("Describe what you can create, explain or demonstrate yourself.")
         if milestone.deadline is None:problems.append("Choose a finish date for this step.")
         else:
             if deadline and milestone.deadline>deadline:problems.append("This step ends after your goal finish date.")

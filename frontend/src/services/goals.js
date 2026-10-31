@@ -10,7 +10,7 @@ export async function goalRequest(path, payload) {
     });
   } catch {
     throw new Error(
-      "Goal Builder could not be reached. Your current plan is still on this screen; please retry.",
+      "OnePath could not be reached. Your current plan is still on this screen; please retry.",
     );
   }
   const data = await response.json().catch(() => null);

@@ -10,6 +10,7 @@ from app.services.goal_resource_discovery import discover
 from app.knowledge.goal_templates import TEMPLATES, context_example
 from app.schemas.goals import AIGoalProposal, GoalInput, GoalPlan, PlanMilestone, MilestoneTask
 from app.services.ai import AIService
+from app.services.goal_progress import summarize
 from app.services.goal_feasibility import evaluate, measurable, today
 
 GOAL_INSTRUCTIONS = """
@@ -171,7 +172,9 @@ Each milestone must:
 - Put all action instructions in tasks, never a long description paragraph.
 - description is only an optional one-sentence summary, not the action plan.
 - Do not output task IDs, checkbox values or milestone status. The server creates unchecked tasks.
-- Keep completion_criteria separate: these are the measurable checks for the milestone, not a duplicate task list.
+- Keep completion_criteria separate from the task checklist: describe what the student will be able to create, explain or demonstrate independently after the step.
+- Use beginner-friendly capability outcomes, for example "Explain what a product manager does", "Describe two basic prioritization methods", "Identify a real user problem", or "Create an updated resume".
+- Never use getting hired, receiving an offer, winning or being accepted as a completion criterion. These depend on other people. Keep the underlying aspiration in the goal description instead.
 - Include an integer estimated effort in hours.
 - Have a deadline within the requested timeframe.
 - Include observable completion criteria. Start each criterion with a concrete action verb such as Write, Create, Record, Compare or Test. Describe a deliverable or check, never only a mental state such as understand.
@@ -298,7 +301,7 @@ def validate_proposal(proposal):
 def response(input,plan,goal_id=None,ai_status=None,saved_direction=None):
     validate_resource_ids(plan)
     resources={resource.id:resource.model_dump(mode="json") for resource in plan.resources}
-    return {"goal_id":str(goal_id) if goal_id else None,"input":input.model_dump(mode="json"),"plan":plan.model_dump(mode="json"),"feasibility":evaluate(input,plan),
+    return {"goal_id":str(goal_id) if goal_id else None,"input":input.model_dump(mode="json"),"plan":plan.model_dump(mode="json"),"feasibility":evaluate(input,plan),"progress":summarize(plan),
         "can_save":bool(input.weekly_hours and input.target_deadline and measurable(plan.completion_criteria) and all(measurable(m.completion_criteria) and m.deadline is not None for m in plan.milestones)),
         "resources":resources,"saved_direction":saved_direction,"ai_status":ai_status or {"provider":"none","mode":"Student-reviewed","detail":"Feasibility recalculated from the edited plan."}}
 
@@ -361,7 +364,7 @@ def save(data,store):
     issues=reviewed["feasibility"]["issues"]
     # Invalid completion checks and missing basic information cannot become a saved plan.
     if not data.input.weekly_hours or not reviewed["input"]["target_deadline"] or not measurable(data.plan.completion_criteria) or any(not measurable(m.completion_criteria) or m.deadline is None for m in data.plan.milestones):
-        raise HTTPException(422,"Add weekly hours, goal/milestone deadlines and observable completion criteria before saving.")
+        raise HTTPException(422,"Add weekly hours, goal and step dates, and outcomes you can demonstrate yourself before saving.")
     status="draft" if issues else "completed" if all(m.completed for m in data.plan.milestones) else "active"
     goal_id=store.save(data.student_id,data.goal_id,reviewed,status)
     return store.get(data.student_id,goal_id)

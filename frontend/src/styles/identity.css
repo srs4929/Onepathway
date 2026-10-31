@@ -94,7 +94,7 @@ label {
   font-weight: 600;
 }
 
-label > span {
+.identity-layout label > span {
   font-size: 10px;
   color: #788174;
   font-weight: 400;

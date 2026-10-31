@@ -30,6 +30,26 @@ class GoalBuilderTests(unittest.TestCase):
         values=dict(entry="independent",outcome="project",specific_goal="Create a small student service case study",skill_level="beginner",weekly_hours=5,duration_weeks=8)
         values.update(changes);return GoalInput(**values)
 
+    def test_outcomes_are_observable_and_within_student_control(self):
+        for outcome in (
+            "Explain what a product manager does",
+            "Describe two basic prioritization methods",
+            "Identify a real user problem",
+            "Present a proposed solution with clear reasoning",
+            "Create an updated resume",
+            "Explain your project experience clearly",
+            "Prepare an application for an internship",
+        ):
+            with self.subTest(outcome=outcome):self.assertTrue(measurable([outcome]))
+        for outcome in (
+            "Create a resume and get hired",
+            "Present a case study and receive an offer",
+            "Build a prototype and win a competition",
+            "Write an application and be accepted into a program",
+            "Prepare a portfolio and secure an internship",
+        ):
+            with self.subTest(outcome=outcome):self.assertFalse(measurable([outcome]))
+
     def test_two_entry_paths_preserve_optional_direction(self):
         store=SavedDirectionStore();student=uuid4()
         for entry in ["saved_direction","explore"]:

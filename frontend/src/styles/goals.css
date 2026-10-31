@@ -445,3 +445,7 @@
     align-items: stretch;
   }
 }
+
+.goal-reorder-controls { display: flex; gap: 8px; flex-wrap: wrap; }
+.goal-milestone > header:has(.goal-reorder-controls) { flex-wrap: wrap; gap: 12px; }
+.goal-manual-note { color: #5b6d61; font-size: 14px; margin: 12px 0 20px; }

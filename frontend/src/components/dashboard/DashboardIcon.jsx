@@ -1,4 +1,6 @@
 const paths = {
+  external: <path d="M14 3h7v7m0-7L10 14M11 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-6" />,
+  edit: <path d="m15 4 5 5M4 20l5-1L21 7l-5-5L4 14Z" />,
   overview: (
     <>
       <rect x="3" y="3" width="7" height="7" rx="1.5" />

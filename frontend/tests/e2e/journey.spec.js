@@ -18,10 +18,9 @@ test("landing explains all five stages and example stays separate from storage a
   await page.keyboard.press("Enter");
   await expect(page).toHaveURL(/#example$/);
   await expect(page.locator("main")).toBeFocused();
-  await page.getByRole("button", { name: "See where to start" }).click();
-  await expect(page.getByRole("status")).toContainText(
-    "Direction Finder is coming next.",
-  );
+  await page.getByRole("button", { name: "Progress", exact: true }).click();
+  await expect(page.getByRole("heading", { name: "Progress Tracking", exact: true })).toBeVisible();
+  await expect(page.getByText("Explore your next step", { exact: true })).toBeVisible();
   expect(calls).toHaveLength(0);
   expect(
     await page.evaluate(() => localStorage.getItem("onepath.studentId")),

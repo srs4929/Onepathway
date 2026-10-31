@@ -46,7 +46,9 @@ def check(data:ReviewGoalRequest):
 
 @router.post("/save",status_code=201)
 def confirm(data:SaveGoalRequest,store=Depends(goal_store)):
-    return save(data,store)
+    from app.services.progress import GOAL_LOCK
+    with GOAL_LOCK:
+        return save(data,store)
 
 
 @router.get("/students/{student_id}")

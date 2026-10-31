@@ -48,17 +48,18 @@ export default function SavedGoalsWorkspace({ builder: b }) {
         </label>
       )}
       <section className="goal-overview">
-        <h2>{d.plan.title}</h2>
+        <div className="goal-section-heading"><h2>{d.plan.title}</h2><button className="dash-primary-button" disabled={Boolean(b.busy)} onClick={() => b.setView("plan")}>Edit my plan</button></div>
         <p>{d.plan.description}</p>
         <p className="goal-focus">{d.saved_direction?.name || d.input.topic}</p>
         <p>Target deadline: {d.input.target_deadline}</p>
         <strong>
           {count} of {d.plan.milestones.length} steps finished
         </strong>
+        <p>{d.progress?.percentage ?? 0}% overall progress</p>
         <progress
           aria-label="Goal progress"
-          value={count}
-          max={d.plan.milestones.length}
+          value={d.progress?.percentage ?? 0}
+          max={100}
         />
       </section>
       <GoalPlanReason draft={d} />
@@ -77,20 +78,7 @@ export default function SavedGoalsWorkspace({ builder: b }) {
       <GoalResourceRecommendations builder={b} />
       <GoalFeasibility result={d.feasibility} />
       <GoalFeedback builder={b} />
-      <div className="goal-review-actions">
-        <button
-          className="finder-small-button"
-          onClick={() => b.setView("plan")}
-        >
-          Edit Goal
-        </button>
-        <button
-          className="dash-primary-button"
-          onClick={() => b.setView("plan")}
-        >
-          Adjust Plan
-        </button>
-      </div>
+
     </section>
   );
 }

@@ -1,4 +1,6 @@
 """Existing goals/milestones tables; transactional writes through onepath_save_goal."""
+from copy import deepcopy
+from datetime import datetime, timezone
 from fastapi import HTTPException
 from app.repositories.directions import DirectionStore
 from app.schemas.goals import GoalInput, GoalPlan
@@ -33,10 +35,22 @@ class GoalStore:
 
     def save(self,student_id,goal_id,reviewed,status):
         self.student(student_id)
-        if goal_id:self.get(student_id,goal_id)
+        previous=self.get(student_id,goal_id) if goal_id else {}
         goal_input=reviewed["input"];plan=reviewed["plan"]
         data={"title":plan["title"],"description":plan["description"],"weekly_hours":goal_input["weekly_hours"],"deadline":goal_input["target_deadline"],"status":status,
             "direction_id":goal_input["saved_direction_id"],"plan_data":{key:value for key,value in reviewed.items() if key not in ("goal_id","resources")}}
+        # Metadata survives ordinary workspace edits and checklist saves.
+        metadata=reviewed.get("recovery_data",previous.get("recovery_data",{}))
+        metadata=deepcopy(metadata)
+        timestamps=metadata.setdefault("completion_timestamps",{})
+        previous_completed={m["id"]:m["completed"] for m in previous.get("plan",{}).get("milestones",[])}
+        for milestone in plan["milestones"]:
+            if milestone["completed"] and not previous_completed.get(milestone["id"],False):
+                timestamps.setdefault(milestone["id"],datetime.now(timezone.utc).isoformat())
+            elif not milestone["completed"]:timestamps.pop(milestone["id"],None)
+        data["plan_data"]["recovery_data"]=metadata
+        from app.services.progress_activity import record_activity
+        data["plan_data"]["activity_data"]=record_activity(previous,plan)
         rows=[{"id":m["id"],"title":m["title"],"deadline":m["deadline"],"estimated_hours":m["estimated_hours"],"completed":m["completed"]} for m in plan["milestones"]]
         try:
             result=self.profiles.request("POST",table="rpc/onepath_save_goal",json={"p_student_id":str(student_id),"p_goal":data,"p_milestones":rows,"p_goal_id":str(goal_id) if goal_id else None})
@@ -74,5 +88,6 @@ class GoalStore:
                 milestone.status="completed" if milestone.completed else "in_progress" if milestone.status=="in_progress" else "pending"
         result=response(GoalInput.model_validate(stored["input"]),plan,row["id"],stored.get("ai_status"),stored.get("saved_direction"))
         result["status"]=row["status"]
-        result["progress"]={"completed":sum(m.completed for m in plan.milestones),"total":len(plan.milestones)}
+        result["recovery_data"]=stored.get("recovery_data",{})
+        result["activity_data"]=stored.get("activity_data")
         return result

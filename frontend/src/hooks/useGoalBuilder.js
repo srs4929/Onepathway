@@ -41,9 +41,11 @@ export function useGoalBuilder(studentId) {
       else setError(results[0].reason.message);
       if (results[1].status === "fulfilled") {
         setGoals(results[1].value.goals);
-        setCurrent(results[1].value.goals[0] || null);
-        if (results[1].value.goals[0]?.input)
-          setInput(results[1].value.goals[0].input);
+        let preferred;
+        try { preferred = sessionStorage.getItem(`onepath.selectedGoal.${studentId}`); } catch { /* Optional navigation hint. */ }
+        const selected = results[1].value.goals.find(g => g.goal_id === preferred) || results[1].value.goals[0];
+        setCurrent(selected || null);
+        if (selected?.input) setInput(selected.input);
         setView(results[1].value.goals.length ? "workspace" : "builder");
       } else {
         setError(results[1].reason.message);
@@ -174,6 +176,11 @@ export function useGoalBuilder(studentId) {
     setDirty(true);
   }
   function removeMilestone(id) {
+    const savedMilestone = goals.find(g => g.goal_id === current.goal_id)?.plan?.milestones.find(m => m.id === id);
+    if (savedMilestone?.completed) {
+      setError("Reopen and save this completed milestone before removing it.");
+      return;
+    }
     revision.current++;
     setCurrent((previous) => ({
       ...previous,
@@ -185,6 +192,21 @@ export function useGoalBuilder(studentId) {
       },
     }));
     setDirty(true);
+  }
+  function moveMilestone(id, offset) {
+    if (busy) return;
+    const milestones = [...current.plan.milestones];
+    const from = milestones.findIndex(m => m.id === id);
+    const to = from + offset;
+    if (from < 0 || to < 0 || to >= milestones.length) return;
+    [milestones[from], milestones[to]] = [milestones[to], milestones[from]];
+    edit("plan", "milestones", milestones);
+  }
+  function cancelPlanEdits() {
+    const saved = goals.find(g => g.goal_id === current.goal_id);
+    if (!saved) return;
+    revision.current++;
+    openGoal(saved);
   }
   const payload = () => ({
     student_id: studentId || null,
@@ -271,6 +293,7 @@ export function useGoalBuilder(studentId) {
                 ? "completed"
                 : "active",
           progress: {
+            ...checked.progress,
             completed: checked.plan.milestones.filter((m) => m.completed)
               .length,
             total: checked.plan.milestones.length,
@@ -358,6 +381,8 @@ export function useGoalBuilder(studentId) {
     };
     setCurrent(updated);
     if (view !== "workspace" || !current.goal_id) {
+      revision.current++;
+      setDirty(true);
       setMessage("Choose Save Goal to keep your checklist changes.");
       return;
     }
@@ -373,6 +398,16 @@ export function useGoalBuilder(studentId) {
     if (!result) setCurrent(previous);
   }
   function updateStatus(id, status) {
+    if (busy || lock.current) return;
+    if (view === "plan") {
+      revision.current++;
+      setCurrent(previous => ({ ...previous, plan: { ...previous.plan,
+        milestones: previous.plan.milestones.map(m => m.id === id ? { ...m, status, completed: status === "completed" } : m),
+      } }));
+      setDirty(true);
+      setMessage("Choose Save changes to keep your milestone status.");
+      return;
+    }
     const data = payload();
     data.plan = {
       ...data.plan,
@@ -411,6 +446,8 @@ export function useGoalBuilder(studentId) {
     editMilestone,
     addMilestone,
     removeMilestone,
+    moveMilestone,
+    cancelPlanEdits,
     validate,
     findResources,
     save,

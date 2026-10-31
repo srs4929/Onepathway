@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import DirectionFinderPage from "./DirectionFinderPage";
+import ProgressTracking from "../components/dashboard/ProgressTracking";
 import GoalBuilderPage from "./GoalBuilderPage";
 import DashboardSidebar from "../components/dashboard/DashboardSidebar";
 import DashboardHeader from "../components/dashboard/DashboardHeader";
@@ -15,7 +16,9 @@ export default function DashboardPage({
   view = "overview",
 }) {
   const [menuOpen, setMenuOpen] = useState(false);
-  const [activeSection, setActiveSection] = useState("overview");
+  const [activeSection, setActiveSection] = useState(() => {
+    try { return sessionStorage.getItem("onepath.dashboardSection") || "overview"; } catch { return "overview"; }
+  });
   const profileMenuRef = useRef(null);
   const menuToggleRef = useRef(null);
 
@@ -32,6 +35,7 @@ export default function DashboardPage({
 
   function navigateSection(section) {
     setMenuOpen(false);
+    try { sessionStorage.setItem("onepath.dashboardSection", section); } catch { /* Navigation remains usable without storage. */ }
     if (section === "profile") {
       profileMenuRef.current.open = true;
       profileMenuRef.current.querySelector("summary")?.focus();
@@ -83,7 +87,7 @@ export default function DashboardPage({
               ? "Direction Finder"
               : view === "goals"
                 ? "Goal Builder"
-                : "Overview"
+                : activeSection === "progress" ? "Progress Tracking" : "Overview"
           }
           isMenuOpen={menuOpen}
           onMenuToggle={() => setMenuOpen(!menuOpen)}
@@ -112,6 +116,8 @@ export default function DashboardPage({
             <DirectionFinderPage profile={profile} isExample={isExample} />
           ) : view === "goals" ? (
             <GoalBuilderPage profile={profile} isExample={isExample} />
+          ) : activeSection === "progress" ? (
+            <ProgressTracking studentId={profile.id} isExample={isExample} onReview={() => navigateSection("goal")} />
           ) : (
             <>
               <section className="dash-welcome">

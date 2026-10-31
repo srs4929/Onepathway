@@ -111,11 +111,11 @@ class AIService:
         if grounded:result._grounding_urls=list(dict.fromkeys(citations))[:12]
         return result
 
-    def run(self, task, data, validate=None, *, response_model=AIResult, instructions=INSTRUCTIONS, grounded=False):
+    def run(self, task, data, validate=None, *, response_model=AIResult, instructions=INSTRUCTIONS, grounded=False, single_fallback=False):
         attempts = []
         settings=ai_settings()
         models=[("gemini","GEMINI_API_KEY",settings["GEMINI_MODEL"]),("groq","GROQ_API_KEY",settings["GROQ_MODEL"])]
-        if settings["GROQ_FALLBACK_MODEL"] and settings["GROQ_FALLBACK_MODEL"]!=settings["GROQ_MODEL"]:
+        if not single_fallback and settings["GROQ_FALLBACK_MODEL"] and settings["GROQ_FALLBACK_MODEL"]!=settings["GROQ_MODEL"]:
             models.append(("groq","GROQ_API_KEY",settings["GROQ_FALLBACK_MODEL"]))
         for provider, env, model in models:
             key = ai_settings()[env]
