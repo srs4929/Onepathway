@@ -23,6 +23,8 @@ app.include_router(students_router)
 app.include_router(directions_router)
 app.include_router(goals_router)
 app.include_router(progress_router)
+from app.api.routes.opportunities import router as opportunities_router
+app.include_router(opportunities_router)
 
 
 @app.get("/")

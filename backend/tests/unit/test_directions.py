@@ -1,11 +1,11 @@
 """Focused regression checks for ranking, constraints and AI fallback."""
 import json
 import unittest
-from unittest.mock import patch
+from unittest.mock import patch, Mock
 import httpx
 from app.schemas.directions import AIResult, FinderProfile, RecommendRequest
 from app.services.ai import AIService, COOLDOWNS, validate_facts
-from app.services.directions import recommend
+from app.services.directions import recommend, interpret_profile, direction_explanation, refresh_direction_descriptions
 from app.services.matching import match_profile
 from app.knowledge.catalog import directions
 
@@ -36,6 +36,47 @@ class DirectionFinderTests(unittest.TestCase):
                 if name=="technical":self.assertIn("Software Engineering",[d.name for d in result.recommendations[:3]])
                 if name=="marketing":self.assertEqual(result.recommendations[0].name,"Marketing")
                 if name=="mixed":self.assertIn("Product Management",[d.name for d in result.recommendations])
+
+    def test_finder_never_calls_ai_and_preserves_engine_output(self):
+        provider = Mock()
+        provider.run.side_effect = AssertionError("Direction Finder must not call AI")
+        for data in [dict(curiosity_areas=["technology", "marketing"],
+                          preferred_activities=["build", "people"], ranked_scenarios=["app", "launch"]),
+                     dict(curiosity_areas=["marketing"], preferred_activities=["people", "create"],
+                          disliked_activities=["writing"], skills=["communication"]), {},
+                     dict(curiosity_areas=["technology"])]:
+            profile = FinderProfile(**data, interests_text="I enjoy exploring new possibilities")
+            expected, sufficient, _ = match_profile(profile)
+            with patch("app.services.ai.AIService.run", side_effect=AssertionError("No AI")):
+                result = recommend(RecommendRequest(profile=profile, use_ai=True), ai=provider)
+                interpreted = interpret_profile(profile, ai=provider)
+            self.assertEqual(interpreted["profile"], profile.model_dump())
+            self.assertEqual(result.profile_sufficient, sufficient)
+            self.assertEqual([d.id for d in result.recommendations], [d["id"] for d in expected])
+            for actual, original in zip(result.recommendations, expected):
+                for key in ("heuristic_points", "criteria", "dimension_scores", "adjustments", "evidence_coverage"):
+                    self.assertEqual(getattr(actual, key), original[key])
+            if not sufficient:
+                self.assertIsNone(result.best_match_id)
+                self.assertEqual(result.recommendations, [])
+                self.assertEqual(result.matching_stages[-1]["status"], "skipped")
+        provider.run.assert_not_called()
+
+    def test_explanations_use_only_positive_evidence_and_curated_descriptions(self):
+        row = {"name": "Design", "evidence": [
+            {"answer": "Drawing", "points": 3},
+            {"answer": "Unsupported interest", "points": 0},
+            {"answer": "Understanding people", "points": 7}]}
+        text = direction_explanation(row)
+        self.assertIn('"Understanding people" and "Drawing"', text)
+        self.assertNotIn("Unsupported interest", text)
+        self.assertNotIn("points", text)
+        self.assertIn("little direct connection", direction_explanation({"evidence": []}))
+        catalog = directions()[0]
+        saved = {"id": catalog["id"], "name": catalog["name"], "evidence": [], "heuristic_points": 42}
+        refresh_direction_descriptions(saved)
+        self.assertEqual(saved["heuristic_points"], 42)
+        self.assertEqual(saved["description"], " ".join(path["description"] for path in catalog["paths"]))
 
     def test_exact_formula_and_missing_dimension_renormalization(self):
         profile=FinderProfile(curiosity_areas=["technology","marketing"],ranked_scenarios=["product","launch","discovery"],preferred_activities=["people","analyze"])

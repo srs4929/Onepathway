@@ -59,7 +59,7 @@ class RecommendRequest(BaseModel):
     model_config = ConfigDict(extra="forbid")
     student_id: UUID | None = None
     profile: FinderProfile
-    use_ai: bool = True
+    use_ai: bool = False  # Deprecated compatibility field; Direction Finder never calls AI.
 
 
 class StudentAction(BaseModel):
@@ -118,6 +118,7 @@ class Recommendation(BaseModel):
     reasoning: list[str]
     rank_reason: str
     provisional: bool
+    matching_signals: list[str] = Field(default_factory=list)
     ai_explanation: str | None = None
     ai_evidence_quotes: list[str] = []
 

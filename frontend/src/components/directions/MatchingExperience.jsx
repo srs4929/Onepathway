@@ -1,5 +1,3 @@
-import { useState } from "react";
-import EvidenceMap from "./EvidenceMap";
 const labels = [
   "Understanding profile signals",
   "Connecting answers to possible directions",
@@ -7,10 +5,6 @@ const labels = [
   "Ranking directions and checking evidence",
 ];
 export default function MatchingExperience({ result, busy, error, onReveal }) {
-  const [selected, setSelected] = useState("");
-  const direction =
-    result?.recommendations.find((row) => row.id === selected) ||
-    result?.recommendations[0];
   return (
     <section className="matching-experience">
       <p className="discovery-overline">YOUR CONNECTIONS, MADE VISIBLE</p>
@@ -21,7 +15,7 @@ export default function MatchingExperience({ result, busy, error, onReveal }) {
       </h2>
       <p>
         {result
-          ? "Every connection below uses your answers and an explicit catalog relationship."
+          ? "Your answers have been matched to the curated directions."
           : "Your reviewed profile has been submitted. Server stages stay pending until their completion is confirmed."}
       </p>
       <ol className="matching-operations">
@@ -58,8 +52,7 @@ export default function MatchingExperience({ result, busy, error, onReveal }) {
       </ol>
       {busy && !result && (
         <p className="finder-notice" role="status">
-          Matching is in progress. Optional AI insights may take longer; scoring
-          remains deterministic.
+          Matching your answers to the curated directions.
         </p>
       )}
       {error && (
@@ -78,25 +71,6 @@ export default function MatchingExperience({ result, busy, error, onReveal }) {
                 : "More discovery answers are needed: at least two core dimensions and three distinct signals. No Best Match has been invented."}
             </p>
           </div>
-          {direction && (
-            <>
-              <label className="matching-direction-picker">
-                Inspect a connection map
-                <select
-                  value={direction.id}
-                  onChange={(event) => setSelected(event.target.value)}
-                >
-                  {result.recommendations.map((row) => (
-                    <option key={row.id} value={row.id}>
-                      {row.name} ({row.heuristic_points.toFixed(1)}/100
-                      alignment)
-                    </option>
-                  ))}
-                </select>
-              </label>
-              <EvidenceMap direction={direction} />
-            </>
-          )}
           <button
             type="button"
             className="dash-primary-button"

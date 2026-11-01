@@ -6,7 +6,7 @@ from app.knowledge.catalog import directions, get_direction, vocabulary
 from app.knowledge.discovery import discovery_options
 from app.repositories.directions import DirectionStore
 from app.schemas.directions import FinderProfile, FinderResult, RecommendRequest, StudentAction, StartExperimentRequest, ExperimentPreviewRequest
-from app.services.directions import interpret_profile, recommend, start_experiment, preview_experiment
+from app.services.directions import interpret_profile, recommend, start_experiment, preview_experiment, refresh_direction_descriptions
 
 router=APIRouter(prefix="/api/directions",tags=["directions"])
 
@@ -34,7 +34,11 @@ def recommendations(data:RecommendRequest):
 @router.get("/students/{student_id}")
 def state(student_id:UUID,store=Depends(direction_store)):
     student=store.student(student_id)
-    return {"finder_data":student.get("finder_data"),"saved_directions":store.saved(student_id),"experiments":store.experiments(student_id)}
+    finder_data = student.get("finder_data")
+    if finder_data and finder_data.get("result"):
+        for direction in finder_data["result"].get("recommendations", []):
+            refresh_direction_descriptions(direction)
+    return {"finder_data":finder_data,"saved_directions":store.saved(student_id),"experiments":store.experiments(student_id)}
 
 
 @router.post("/saved",status_code=201)

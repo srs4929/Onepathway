@@ -1,44 +1,49 @@
-"""Orchestrate reviewed profiles, deterministic ranking, AI insights and persistence."""
+"""Orchestrate reviewed profiles, deterministic ranking and persistence."""
 from fastapi import HTTPException
-from app.knowledge.catalog import get_direction, vocabulary
+from app.knowledge.catalog import get_direction
 from app.schemas.directions import FinderProfile, FinderResult
-from app.services.ai import AIService, validate_facts, validate_explanations
 from app.services.matching import match_profile, experiment_plan, profile_signals, coverage_for
 
 SCORE_NOTICE = "Profile alignment, not a probability of success. Base score: topics 15%, scenarios 40%, preferred activities 30%, work style 15%. Unanswered dimensions are omitted and remaining weights renormalized. Curated relevance: direct 1, strong .7, weak .4. Scenario priorities: 1, .7, .4, or equal weights when selected. Skills +5 max, experience +5 max, soft dislike penalty -15 max; final score clamped 0-100. Initial design assumptions, not empirically validated. No domain quotas. Scores within 3 points are nearly equally promising."
 
 
 def interpret_profile(profile, ai=None):
-    ai=ai or AIService()
-    if not any(getattr(profile,field) for field in ["interests_text","skills_text","experiences_text","activities_text","aspirations","uncertainties"]):
-        return {"profile":profile.model_dump(),"facts":[],"ambiguities":[],"ai_status":{"provider":"none","mode":"Rule-based","detail":"Your structured answers are ready for review; no AI extraction call was needed."}}
-    result,status=ai.run("interpret",{"profile":profile.model_dump(),"vocabulary":vocabulary()},lambda r:validate_facts(r,profile))
-    # Suggestions are never silently treated as confirmed student information.
-    return {"profile":profile.model_dump(),"facts":[f.model_dump() for f in result.facts] if result else [],"ambiguities":result.ambiguities if result else [],"ai_status":status}
+    # Compatibility endpoint: preserve answers without provider extraction.
+    return {"profile": profile.model_dump(), "facts": [], "ambiguities": [],
+            "ai_status": {"provider": "none", "mode": "Rule-based",
+                          "detail": "Matching uses your structured answers; no AI is called."}}
 
+
+
+def direction_explanation(direction):
+    """Describe only the strongest supported answers, without interpreting motivation."""
+    evidence = sorted(direction.get("evidence", []), key=lambda row: -row["points"])
+    answers = list(dict.fromkeys(row["answer"] for row in evidence if row["points"] > 0))[:2]
+    if not answers:
+        return "Your answers show little direct connection with this field so far. More information could help clarify the fit."
+    choices = " and ".join('"' + answer + '"' for answer in answers)
+    return f"Your choices, {choices}, connect with the kinds of work found in {direction['name']}. These are the strongest connections in your answers so far."
+
+
+def refresh_direction_descriptions(direction):
+    """Also refresh older saved explanations without changing their scores or evidence."""
+    direction["why"] = [direction_explanation(direction)]
+    catalog = get_direction(direction["id"])
+    if catalog:
+        direction["description"] = catalog["description"]
+    return direction
 
 
 def recommend(request, store=None, ai=None):
     recommendations,sufficient,questions=match_profile(request.profile)
-    ai=ai or AIService()
-    status={"provider":"none","mode":"Rule-based","detail":"AI enhancement was not requested. Rankings and explanations use your answers and the catalog."}
-    if request.use_ai and any(d["evidence"] for d in recommendations):
-        payload={"profile":request.profile.model_dump(),"best_match_id":recommendations[0]["id"] if recommendations else None,"recommendations":[{**{key:d[key] for key in ["id","domain","name","heuristic_points","criteria","evidence","why","skill_gaps","challenges","uncertainties","constraints","rank_reason"]},
-            "paths":[{"id":p["id"],"name":p["name"],"description":p["description"]} for p in d["paths"]],
-            "experiments":[{"title":e["title"],"objective":e["objective"],"deliverable":e["deliverable"]} for e in d["experiments"]]} for d in recommendations]}
-        insights,status=ai.run("explain",payload,lambda r:validate_explanations(r,recommendations))
-        if insights:
-            lookup={e.direction_id:e for e in insights.explanations}
-            for direction in recommendations:
-                if direction["id"] in lookup:
-                    direction["ai_explanation"]=lookup[direction["id"]].explanation
-                    direction["ai_evidence_quotes"]=lookup[direction["id"]].evidence_quotes
-    elif request.use_ai:
-        status["detail"]="There is not enough supporting evidence for useful AI refinement. Answer the follow-up questions."
+    for direction in recommendations:
+        refresh_direction_descriptions(direction)
+        direction["matching_signals"] = list(dict.fromkeys(e["answer"] for e in sorted(direction["evidence"], key=lambda e: -e["points"])))[:4]
+    status={"provider":"none","mode":"Rule-based","detail":"Matching uses your answers and the curated catalog. No AI is called."}
     result=FinderResult(best_match_id=recommendations[0]["id"] if sufficient and recommendations else None,
         recommendations=recommendations,follow_up_questions=questions,profile_sufficient=sufficient,ai_status=status,score_notice=SCORE_NOTICE,
         evidence_coverage=coverage_for(profile_signals(request.profile)),
-        matching_stages=[{"label":label,"status":"complete" if sufficient or index<2 else "needs_input"} for index,label in enumerate(["Understanding profile signals","Connecting answers to possible directions","Calculating alignment scores","Ranking directions and checking evidence"])],
+        matching_stages=[{"label":label,"status":"complete" if sufficient or index<2 else "skipped"} for index,label in enumerate(["Understanding profile signals","Connecting answers to possible directions","Calculating alignment scores","Ranking directions and checking evidence"])],
         persistence={"status":"example","message":"Preview results are not saved. Register or log in to keep your journey."})
     if request.student_id:
         if store is None:raise HTTPException(503,"Student storage is unavailable.")

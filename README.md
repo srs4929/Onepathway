@@ -94,7 +94,7 @@ Backend routes validate HTTP input and call services. Services own student workf
 
 ## Direction Finder
 
-Open **Discover Directions** on the dashboard, or use `/#example-directions` for an unsaved example. The five stages collect academic context, curiosity/activity/scenario choices, skill statuses, experience, and work preferences. Submitting the final discovery stage goes directly to matching. AI adds optional explanations without changing your submitted answers or deterministic ranking. Available time is collected only when starting an experiment.
+Open **Discover Directions** on the dashboard, or use `/#example-directions` for an unsaved example. The five stages collect academic context, curiosity/activity/scenario choices, skill statuses, experience, and work preferences. Submitting the final discovery stage goes directly to matching. Direction Finder uses deterministic matching only, including its compatibility interpretation endpoint; no provider is called. Available time is collected only when starting an experiment.
 
 Run `backend/migrations/001_direction_finder.sql` in Supabase SQL Editor if not already applied:
 
@@ -106,11 +106,11 @@ This is the only schema addition. Full answers (including ranked scenarios and s
 
 Scoring uses curated relationships in `app/knowledge/discovery.py` with the existing 15-domain, 30-direction, 60-path catalog. Topic/scenario/activity/work-style weights are 15/40/30/15, renormalized over answered dimensions. Skills and experience add at most 5 points each; dislikes subtract at most 15. Eligibility requires two core dimensions and three distinct signals. No domain quota is imposed. Scores are heuristic alignment, not probabilities. Evidence coverage is reported separately.
 
-Backend variables: existing `GEMINI_API_KEY` and `GROQ_API_KEY`; optional `GEMINI_MODEL` (default `gemini-2.5-flash`), `GROQ_MODEL` (default `openai/gpt-oss-120b`), and `AI_TIMEOUT_SECONDS` (default `18`). Both providers use one schema and task instructions. Quota/access failures trigger a ten-minute process-local cooldown. If both fail or AI is disabled, complete rule-based matching and explanations remain available. Tests cover provider failures; live Gemini and Groq goal-plan responses have been validated.
+Direction Finder requires no AI keys. Existing provider settings remain in use for Goal Builder and Recovery. The deprecated `use_ai` request flag is accepted but ignored. Results reuse backend criteria for contribution bars and visual comparison, with strengths and experiments available on demand. No schema migration is required.
 
 Relevant modules: backend `knowledge/`, `services/matching.py`, `services/ai.py`, `services/directions.py`, `schemas/directions.py`, `repositories/directions.py`, and `api/routes/directions.py`; frontend `pages/DirectionFinderPage.jsx`, `components/directions/`, `hooks/useDirectionFinder.js`, `services/directions.js`, and `styles/directions.css`.
 
-Basic verification: run the frontend/backend commands above, complete the discovery stages with AI unchecked, submit answers, reveal results, compare/save directions, and start an experiment with available time. Backend checks include the four profile types, arithmetic, eligibility, equal scenarios, skill statuses and Gemini/Groq fallback. A real Supabase smoke check verified saving, restoring and starting an experiment with a temporary profile, then removed its test records.
+Basic verification: run the frontend/backend commands above, complete the discovery stages, submit answers, reveal results, compare/save directions, and start an experiment with available time. Backend checks include the four profile types, arithmetic, eligibility, equal scenarios, skill statuses and Gemini/Groq fallback. A real Supabase smoke check verified saving, restoring and starting an experiment with a temporary profile, then removed its test records.
 
 ## Goal Builder
 
@@ -197,3 +197,5 @@ Both the learning-plan editor and saved milestone view now use `components/goals
 
 
 Overall progress is calculated once in `services/goal_progress.py` and returned to both Goal Workspace and Progress Tracking. Every task counts equally across all milestones: percentage = checked tasks / total tasks * 100. Explicit milestone completion adds no extra percentage credit. Percentages retain one decimal place so small steps are visible. Checking all tasks never marks a milestone completed. Unchecking a task reduces progress; reopening a milestone without changing its tasks does not change progress. Completion counts and remaining-hour calculations remain independent of this display percentage.
+
+Direction result cards have exactly two explanation sections: **Why it matches you** uses deterministic templates grounded in the strongest positive evidence; **What this direction involves** reuses curated catalog path descriptions. Existing saved results receive refreshed descriptions on read without score changes or database writes. The shared OnePathGuide illustration sits beside the explanations. Match charts are always visible. Existing skills/experience and skills to develop use backend strengths and skill gaps, with honest empty states; result cards no longer suggest activities or experiments.

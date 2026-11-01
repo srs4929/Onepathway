@@ -21,7 +21,6 @@ export function useDirectionFinder(studentId) {
   const [result, setResult] = useState(null);
   const [saved, setSaved] = useState([]);
   const [experiments, setExperiments] = useState([]);
-  const [useAI, setUseAI] = useState(true);
   const [busy, setBusy] = useState("");
   const [error, setError] = useState("");
   const [message, setMessage] = useState("");
@@ -97,7 +96,6 @@ export function useDirectionFinder(studentId) {
       const response = await directionRequest("/recommend", {
         student_id: studentId || null,
         profile: answers,
-        use_ai: useAI,
       });
       setResult(response);
     } catch (failure) {
@@ -193,8 +191,6 @@ export function useDirectionFinder(studentId) {
     result,
     saved,
     experiments,
-    useAI,
-    setUseAI,
     busy,
     error,
     message,

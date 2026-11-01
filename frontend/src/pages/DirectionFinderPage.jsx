@@ -53,27 +53,12 @@ export default function DirectionFinderPage({ profile: student, isExample }) {
       {finder.busy && (
         <p className="finder-notice" role="status">
           {finder.busy === "recommend"
-            ? "Matching your answers, then checking for optional AI insights. Results still work without AI quota."
+            ? "Matching your answers to possible directions."
             : "Saving your journey..."}
         </p>
       )}
       {finder.step === "profile" && !finder.loading && (
         <>
-          <label className="finder-ai-choice">
-            <input
-              type="checkbox"
-              checked={finder.useAI}
-              onChange={(event) => finder.setUseAI(event.target.checked)}
-              disabled={Boolean(finder.busy)}
-            />
-            <span>
-              Use AI insights when available
-              <small>
-                Only your exploration answers are sent, not your name or email.
-                Rule-based results remain available without AI.
-              </small>
-            </span>
-          </label>
           <DirectionProfileForm
             discovery={finder.discovery}
             profile={finder.profile}
@@ -108,7 +93,7 @@ export default function DirectionFinderPage({ profile: student, isExample }) {
               <h2>
                 {finder.result.best_match_id
                   ? "Your Best Match & other possibilities"
-                  : "A few provisional places to explore"}
+                  : "Add a little more to discover your directions"}
               </h2>
               <p>
                 Several paths can fit. Treat each result as a hypothesis to
@@ -122,10 +107,6 @@ export default function DirectionFinderPage({ profile: student, isExample }) {
               Update profile
             </button>
           </div>
-          <div className="finder-result-status">
-            <strong>{finder.result.ai_status.mode}</strong>
-            <span>{finder.result.ai_status.detail}</span>
-          </div>
           <p
             className={
               finder.result.persistence.status === "error"
@@ -135,13 +116,12 @@ export default function DirectionFinderPage({ profile: student, isExample }) {
           >
             {finder.result.persistence.message}
           </p>
-          {(!finder.result.profile_sufficient ||
-            finder.result.follow_up_questions.length > 0) && (
+          {!finder.result.profile_sufficient && (
             <aside className="finder-followups">
               <h3>
                 {finder.result.profile_sufficient
                   ? "Useful questions to explore next"
-                  : "These results are provisional. A little more context would help."}
+                  : "A little more context would help."}
               </h3>
               <ul>
                 {finder.result.follow_up_questions.map((question) => (
@@ -157,16 +137,20 @@ export default function DirectionFinderPage({ profile: student, isExample }) {
             </aside>
           )}
           <details className="finder-score-notice">
-            <summary>How the heuristic works</summary>
-            <p>{finder.result.score_notice}</p>
+            <summary>How does matching work?</summary>
+            <p>We connect your interests, activities, scenarios and work preferences to a curated catalog. Skills and experience can add support; dislikes can reduce alignment. These are exploration clues, not predictions of career success.</p>
+            {finder.result.profile_sufficient && <ul>{finder.result.follow_up_questions.map((question) => <li key={question}>{question}</li>)}</ul>}
           </details>
           <DirectionComparison
             directions={finder.result.recommendations.filter((direction) =>
               compare.includes(direction.id),
             )}
           />
+          {finder.result.best_match_id && <h2 className="finder-section-title">Your strongest connection</h2>}
           <div className="finder-results">
-            {finder.result.recommendations.map((direction) => (
+            {finder.result.recommendations.map((direction, index) => (
+              <div key={direction.id}>
+              {index === 1 && <h2 className="finder-section-title">Other possible directions</h2>}
               <DirectionResultCard
                 key={direction.id}
                 compared={compare.includes(direction.id)}
@@ -185,10 +169,9 @@ export default function DirectionFinderPage({ profile: student, isExample }) {
                   (row) => row.direction_key === direction.id,
                 )}
                 onSave={finder.save}
-                onStart={finder.start}
                 busy={Boolean(finder.busy)}
-                experiments={finder.experiments}
               />
+              </div>
             ))}
           </div>
         </>

@@ -15,7 +15,7 @@ def directions():
     for domain, name, interests, skills, experiences, styles, challenge, paths in CATALOG:
         key = slug(domain + " " + name)
         record = dict(id=key, domain=domain, name=name,
-            description="Explore " + name.lower() + " through evidence, practice and reflection.",
+            description=" ".join(path[1] for path in paths),
             interests=interests, skills=skills, activities=[path[2] for path in paths],
             experiences=experiences, work_styles=styles, prerequisites=["Curiosity and time for a small desk-based activity; no prior qualification required."],
             challenges=[challenge], learning_path=["Explore an introductory public resource", "Try a small task", "Reflect and decide whether to continue"], paths=[])
