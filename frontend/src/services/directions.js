@@ -1,8 +1,8 @@
-const BASE = (import.meta.env.VITE_API_BASE_URL || "").replace(/\/$/, "");
+import { API_BASE_URL } from "./api";
 export async function directionRequest(path, payload) {
   let response;
   try {
-    response = await fetch(`${BASE}/api/directions${path}`, {
+    response = await fetch(`${API_BASE_URL}/api/directions${path}`, {
       method: payload === undefined ? "GET" : "POST",
       headers: { "Content-Type": "application/json" },
       ...(payload === undefined ? {} : { body: JSON.stringify(payload) }),

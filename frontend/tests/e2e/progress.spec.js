@@ -51,7 +51,19 @@ test("saved progress syncs with Goal Workspace and recovery requires explicit ap
     if (path.endsWith("/accept")) { goal.plan.milestones = route.request().postDataJSON().proposed_plan.milestones; goal.feasibility={...goal.feasibility,remaining_estimated_hours:2}; suggestion = null; return route.fulfill({ json: state() }); }
     if (path.endsWith("/reject")) { suggestion = null; return route.fulfill({ json: state() }); }
     if (path.endsWith("/validate")) { const data=route.request().postDataJSON(); return route.fulfill({ json: { ...goal, input: data.input, plan: data.plan } }); }
-    if (path.endsWith("/save")) { if (failTaskSave) { failTaskSave=false; return route.fulfill({status:503,json:{detail:"Checklist could not be saved. Please retry."}}); } saveCalls++; const data=route.request().postDataJSON(); if (!goal.plan.milestones[0].tasks[0].completed && data.plan.milestones[0].tasks[0].completed) !events.some(e=>e.date===activity().as_of) && events.push({date:activity().as_of}); goal={ ...goal, input: data.input, plan: data.plan }; suggestion=null; return route.fulfill({ status:201,json:goal }); }
+    if (path.endsWith("/save")) { if (failTaskSave) { failTaskSave=false; return route.fulfill({status:503,json:{detail:"Checklist could not be saved. Please retry."}}); } saveCalls++; const data=route.request().postDataJSON();
+      // Mirror the existing backend's automatic status reconciliation on checklist saves.
+      for (const milestone of data.plan.milestones) {
+        const previous = goal.plan.milestones.find(row => row.id === milestone.id);
+        const before = Object.fromEntries((previous?.tasks || []).map(task => [task.id, task.completed]));
+        const after = Object.fromEntries(milestone.tasks.map(task => [task.id, task.completed]));
+        const checked = milestone.tasks.filter(task => task.completed).length;
+        if ((previous && JSON.stringify(before) !== JSON.stringify(after)) || checked) {
+          milestone.completed = checked === milestone.tasks.length;
+          milestone.status = milestone.completed ? "completed" : checked ? "in_progress" : "pending";
+        }
+      }
+      if (!goal.plan.milestones[0].tasks[0].completed && data.plan.milestones[0].tasks[0].completed) !events.some(e=>e.date===activity().as_of) && events.push({date:activity().as_of}); goal={ ...goal, input: data.input, plan: data.plan }; suggestion=null; return route.fulfill({ status:201,json:goal }); }
     throw Error(`Unexpected request ${path}`);
   });
   await page.goto("/#goals");
@@ -94,6 +106,12 @@ test("saved progress syncs with Goal Workspace and recovery requires explicit ap
   await page.reload();
   await expect(page.getByRole("heading", { name: "Progress Tracking", exact: true })).toBeVisible();
   expect(aiCalls).toBe(0);
+  // Recovery edits unfinished work; reopen the now automatically completed step first.
+  await page.locator(".pd-timeline summary").click();
+  await taskCheck.uncheck();
+  await expect(page.getByText("Checklist saved.", { exact: true })).toBeVisible();
+  expect(goal.plan.milestones[0].completed).toBe(false);
+  await page.locator(".pd-timeline summary").click();
   await page.getByRole("button", { name: "Report a difficulty" }).click();
   await page.getByLabel("Something else", { exact: true }).check();
   await page.getByLabel("Tell us a little more").fill("Exams are approaching");
@@ -122,6 +140,10 @@ test("saved progress syncs with Goal Workspace and recovery requires explicit ap
   await page.getByRole("button", { name: "Accept Changes" }).click();
   await expect(page.getByText("Changes saved. Goal Workspace and Progress Tracking now use your updated plan.")).toBeVisible();
   expect(goal.plan.milestones[0].estimated_hours).toBe(2);
+  await page.locator(".pd-timeline summary").click();
+  await taskCheck.check();
+  await expect(page.getByText("Checklist saved.", { exact: true })).toBeVisible();
+  expect(goal.plan.milestones[0].completed).toBe(true);
   expect(goal.plan.milestones[0].tasks[0].completed).toBe(true);
   await page.setViewportSize({width:390,height:844});
   await expect(page.getByRole("heading", { name: "Small steps add up" })).toBeVisible();

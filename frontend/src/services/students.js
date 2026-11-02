@@ -1,8 +1,8 @@
-const API_BASE = (import.meta.env.VITE_API_BASE_URL || "").replace(/\/$/, "");
+import { API_BASE_URL } from "./api";
 export async function identifyStudent(mode, payload) {
   let response;
   try {
-    response = await fetch(`${API_BASE}/api/students/${mode}`, {
+    response = await fetch(`${API_BASE_URL}/api/students/${mode}`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(payload),

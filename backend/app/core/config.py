@@ -1,15 +1,38 @@
 """Backend-only environment configuration."""
 import os
 from pathlib import Path
+from urllib.parse import urlsplit
 
 from dotenv import load_dotenv
 
-load_dotenv(Path(__file__).resolve().parents[2] / ".env")
+# Vercel supplies environment variables. Never load a bundled developer .env there.
+if os.getenv("VERCEL") != "1":
+    load_dotenv(Path(__file__).resolve().parents[2] / ".env")
 
 
 def frontend_origins() -> list[str]:
-    value = os.getenv("FRONTEND_ORIGINS", "http://localhost:5173,http://127.0.0.1:5173")
-    return [origin.strip() for origin in value.split(",") if origin.strip()]
+    hosted = os.getenv("VERCEL") == "1"
+    values = [os.getenv("FRONTEND_URL", ""), *os.getenv("FRONTEND_ORIGINS", "").split(",")]
+    if not any(value.strip() for value in values):
+        if hosted:
+            raise ValueError("Set FRONTEND_URL to the frontend HTTPS origin before deploying the API.")
+        values = ["http://localhost:5173", "http://127.0.0.1:5173"]
+    origins = []
+    for value in values:
+        origin = value.strip().rstrip("/")
+        if not origin:
+            continue
+        parsed = urlsplit(origin)
+        if (parsed.scheme not in ("http", "https") or not parsed.hostname
+                or parsed.username or parsed.password or parsed.path or parsed.query or parsed.fragment
+                or "*" in origin):
+            raise ValueError("FRONTEND_URL and FRONTEND_ORIGINS must contain exact HTTP(S) origins, without paths or wildcards.")
+        if hosted and (parsed.scheme != "https" or parsed.hostname in ("localhost", "127.0.0.1", "::1")
+                       or parsed.hostname.endswith(".localhost")):
+            raise ValueError("Vercel CORS origins must be public HTTPS origins.")
+        if origin not in origins:
+            origins.append(origin)
+    return origins
 
 
 def supabase_credentials() -> tuple[str, str]:

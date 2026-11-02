@@ -11,8 +11,8 @@ from app.api.routes.opportunity_finder import router as opportunity_finder_route
 
 app = FastAPI(
     title="OnePath API",
-    description="Hackathon prototype: email matching is not authentication.",
 )
+
 app.add_middleware(
     CORSMiddleware,
     allow_origins=frontend_origins(),

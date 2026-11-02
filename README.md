@@ -54,7 +54,7 @@ Keep this API on loopback or behind external access controls for a controlled ha
 
 Registration is serialized within a single API process. Run one worker for this MVP. Multi-worker deployments require a verified database unique constraint on normalized email; this slice does not change schema or assume that constraint exists. Existing records are expected to have normalized emails.
 
-For a future Vercel/Render deployment, configure `VITE_API_BASE_URL` to the externally protected backend origin and `FRONTEND_ORIGINS` to the exact frontend origin. Only the API base URL belongs in frontend environment variables; Supabase credentials remain backend-only. No deployment has been performed.
+For two separate Vercel projects, use root directories `frontend` and `backend`. Set frontend `VITE_API_BASE_URL` to the actual backend HTTPS origin and backend `FRONTEND_URL` to the actual frontend HTTPS origin. See [DEPLOYMENT.md](DEPLOYMENT.md) for exact settings, variables, checks and existing serverless limitations. Supabase/AI credentials remain backend-only. This repository is prepared locally; nothing has been pushed or deployed.
 
 ## Project structure and module boundaries
 
