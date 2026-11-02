@@ -33,7 +33,9 @@ where relevant. Explore useful combinations across different fields when support
 Do not force combinations when a direct connection is more relevant.
 
 Every personalization claim must reference actual supplied evidence through evidence_ids.
-Use only valid supplied evidence IDs.
+Use only valid supplied evidence IDs in evidence_ids and brings_ids.
+Never include evidence IDs or other internal identifiers in student-facing prose, titles or lists.
+Address the student directly in plain language; do not write a report about "the student".
 
 Never infer abilities or experience from interests, university, academic year, saved directions,
 aspirations or goals.
@@ -243,12 +245,32 @@ def unique_pathways(rows, state):
             result.append(row)
     return result
 
+EVIDENCE_TOKEN = r"\be_[0-9a-f]{20}\b"
+
+
+def public_pathway(row):
+    """Present clean prose without rewriting stored evidence or operational pathway IDs."""
+    def clean(value):
+        if isinstance(value, str):
+            if not re.search(EVIDENCE_TOKEN, value, re.I):
+                return value
+            value = re.sub(r"[\(\[]\s*(?:`?" + EVIDENCE_TOKEN + r"`?\s*[,;]?\s*)+[\)\]]", "", value, flags=re.I)
+            value = re.sub(r"`?" + EVIDENCE_TOKEN + r"`?", "", value, flags=re.I)
+            value = re.sub(r"[ \t]+([,.;:!?])", r"\1", value)
+            return re.sub(r"[ \t]{2,}", " ", value).strip()
+        if isinstance(value, list):
+            return [clean(item) for item in value]
+        if isinstance(value, dict):
+            return {key: clean(item) for key, item in value.items()}
+        return value
+    hidden = {"evidence_ids", "brings_ids", "weekly_hours", "duration_weeks", "capacity_note"}
+    return {key: value if key == "id" else clean(value) for key, value in row.items() if key not in hidden}
+
+
 def response(state, fingerprint, data):
     saved_ids = {r["id"] for r in state.get("saved", [])}
     def present(row):
-        # Old saved snapshots remain readable without displaying retired estimates.
-        clean = {k: v for k, v in row.items() if k not in ("weekly_hours", "duration_weeks", "capacity_note")}
-        return {**clean, "saved": row["id"] in saved_ids}
+        return {**public_pathway(row), "saved": row["id"] in saved_ids}
     return {"recommendations": [present(r) for r in state.get("recommendations", []) if not dismissed(state, r)],
             "saved": [present(r) for r in state.get("saved", [])], "stale": state.get("fingerprint") != fingerprint,
             "skill_levels": data["skill_levels"], "generated": bool(state.get("fingerprint")),
@@ -294,6 +316,6 @@ def action(store, student_id, pathway_id, operation):
             state.setdefault("dismissed_pathways", []).append({k: row[k] for k in ("title", "involves", "first_move")})
             state["saved"] = [r for r in state.get("saved", []) if not equivalent(row, r)]
         else:
-            return row
+            return public_pathway(row)
         store.save(student_id, state)
         return {"ok": True}

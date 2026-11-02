@@ -21,7 +21,7 @@ def generate(student_id: UUID, store=Depends(finder_store)):
 @router.get("/saved")
 def saved(student_id: UUID, store=Depends(finder_store)):
     store.profile(student_id)
-    return {"saved": store.load(student_id).get("saved", [])}
+    return {"saved": [service.public_pathway(row) for row in store.load(student_id).get("saved", [])]}
 
 @router.get("/{pathway_id}")
 def detail(student_id: UUID, pathway_id: str, store=Depends(finder_store)):

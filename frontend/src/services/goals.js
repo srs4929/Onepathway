@@ -1,4 +1,4 @@
-import { API_BASE_URL } from "./api";
+import { API_BASE_URL, cleanStudentData } from "./api";
 export async function goalRequest(path, payload) {
   let response;
   try {
@@ -13,7 +13,7 @@ export async function goalRequest(path, payload) {
       "OnePath could not be reached. Your current plan is still on this screen; please retry.",
     );
   }
-  const data = await response.json().catch(() => null);
+  const data = cleanStudentData(await response.json().catch(() => null));
   if (!response.ok) {
     const detail = data?.detail;
     const failure = new Error(

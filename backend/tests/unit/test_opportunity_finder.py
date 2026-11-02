@@ -32,6 +32,36 @@ class PathwayTests(unittest.TestCase):
         self.store = MemoryStore()
         self.data = {"evidence": {"e1": {"field": "interest", "value": "social impact"}}, "capability_ids": [], "skill_levels": [], "workload": {"available_weekly_hours": None, "goal_commitment_hours": 0, "remaining_weekly_hours": None}}
 
+    @patch.object(service, "context")
+    def test_internal_evidence_ids_never_leak_in_list_saved_or_detail_prose(self, context):
+        context.return_value = (self.data, "v1")
+        token = "e_1234567890abcdef1234"
+        other = "e_abcdef1234567890abcd"
+        row = {**batch().recommendations[0].model_dump(), "id": "pathway-1", "brings": [], "evidence": []}
+        row.update(relevance=f"Connect your Python interest ({token}, {other}) with community work.",
+                   title=f"Join a campus project [{token}]", first_move=f"Write an outline `{token}`.",
+                   preparation=[{"skill": "interviewing", "why": f"Practise clear questions ({token}).", "practice": "Ask a peer.", "hours": 1}],
+                   evidence_ids=[token], brings_ids=[other])
+        self.store.state.update(recommendations=[copy.deepcopy(row)], saved=[copy.deepcopy(row)])
+        before = copy.deepcopy(self.store.state)
+        app.dependency_overrides[finder_store] = lambda: self.store
+        try:
+            client = TestClient(app)
+            base = f"/api/opportunity-finder/students/{self.student}"
+            for suffix in ("", "/saved", "/pathway-1"):
+                result = client.get(base + suffix)
+                self.assertEqual(result.status_code, 200, result.text)
+                self.assertNotIn(token, result.text)
+                self.assertNotIn(other, result.text)
+                self.assertNotIn("evidence_ids", result.text)
+                self.assertNotIn("brings_ids", result.text)
+            public = client.get(base + "/pathway-1").json()
+            self.assertEqual(public["id"], "pathway-1")
+            self.assertEqual(public["relevance"], "Connect your Python interest with community work.")
+            self.assertEqual(public["first_move"], "Write an outline.")
+            self.assertEqual(self.store.state, before)
+        finally:
+            app.dependency_overrides.clear()
     def test_exactly_two_readiness_categories_and_small_preparation(self):
         self.assertEqual({r.readiness for r in batch().recommendations}, {"Ready now", "A small step away"})
         for changes in ({"readiness": "Long-term"}, {"preparation": batch().recommendations[1].model_dump()["preparation"]}):

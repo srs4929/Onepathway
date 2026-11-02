@@ -1,4 +1,4 @@
-import { API_BASE_URL } from "./api";
+import { API_BASE_URL, cleanStudentData } from "./api";
 export async function identifyStudent(mode, payload) {
   let response;
   try {
@@ -13,7 +13,7 @@ export async function identifyStudent(mode, payload) {
       "We could not reach OnePath. Check your connection and try again. The example journey is still available.",
     );
   }
-  const data = await response.json().catch(() => null);
+  const data = cleanStudentData(await response.json().catch(() => null));
   if (!response.ok) {
     const message =
       typeof data?.detail === "string"

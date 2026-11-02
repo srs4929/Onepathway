@@ -109,3 +109,57 @@ test("goal handoff includes preparation and evidence without saving a goal", asy
   await expect(input).toHaveValue(/Profile evidence: interest: social impact/);
   expect(goalWrites).toEqual([]);
 });
+
+test("internal evidence references stay out of cached, saved and goal-handoff text", async ({ page }) => {
+  await mockProfiles(page);
+  const token = "e_1234567890abcdef1234";
+  const other = "e_abcdef1234567890abcd";
+  const cached = { ...row,
+    title: `${row.title} [${token}]`,
+    involves: `${row.involves} (${token})`,
+    relevance: `Connect your interests (${token}, ${other}) with community work.`,
+    first_move: `Draft three questions (${token}).`,
+    brings: [`Python (${token})`],
+    preparation: [{ skill: "Interviewing", why: `Ask clearer questions (${token}).`, practice: `Practise with a peer (${token}).`, hours: 1 }],
+    get_started: [`Ask a campus group (${token}).`],
+    gains: [`Interview experience (${token})`],
+    evidence: [{ field: "interest", value: `social impact (${token})` }],
+    evidence_ids: [token], brings_ids: [other],
+  };
+  await page.route("**/api/goals/**", route => route.fulfill({ json: route.request().url().includes("/options")
+    ? { outcomes: [{ id: "custom", label: "Other" }], skill_levels: [], saved_directions: [], examples: {}, topic_examples: [] }
+    : { goals: [] } }));
+  await page.route("**/api/opportunity-finder/**", route => route.fulfill({ json: { recommendations: [cached], saved: [cached], generated: true, stale: false, skill_levels: [] } }));
+  await register(page);
+  await page.getByRole("button", { name: "Toggle navigation", exact: true }).click();
+  await page.getByRole("button", { name: "Opportunities", exact: true }).click();
+  await expect(page.getByRole("heading", { name: row.title, exact: true })).toBeVisible();
+  await page.getByRole("button", { name: "Explore pathway", exact: true }).click();
+  await expect(page.locator("body")).not.toContainText(/e_[0-9a-f]{20}/i);
+  await expect(page.getByText("Connect your interests with community work.", { exact: true }).first()).toBeVisible();
+  await page.getByRole("button", { name: "Saved for later (1)", exact: true }).click();
+  await page.getByRole("button", { name: "Explore pathway", exact: true }).click();
+  await expect(page.locator("body")).not.toContainText(/e_[0-9a-f]{20}/i);
+  await page.getByRole("button", { name: "Turn into a goal", exact: true }).click();
+  const goal = page.getByRole("textbox", { name: "What would you like to achieve?" });
+  await expect(goal).toHaveValue(/Draft three questions/);
+  expect(await goal.inputValue()).not.toMatch(/e_[0-9a-f]{20}/i);
+});
+
+test("shared text cleanup preserves operational identifiers and unchanged text", async ({ page }) => {
+  await page.goto("/");
+  const result = await page.evaluate(async () => {
+    const { cleanStudentData } = await import("/src/services/api.js");
+    const id = "e_1234567890abcdef1234";
+    const input = { id, goal_id: id, evidence_ids: [id], text: `Your interest (${id}).`, nested: [{ message: `Try Python [${id}].` }], signed_text: "  Keep  these spaces.\n", subjects: ["computer science "] };
+    return { before: JSON.stringify(input), after: cleanStudentData(input), unchanged: JSON.stringify(input) };
+  });
+  expect(result.before).toBe(result.unchanged);
+  expect(result.after.id).toBe("e_1234567890abcdef1234");
+  expect(result.after.goal_id).toBe(result.after.id);
+  expect(result.after.evidence_ids).toEqual([result.after.id]);
+  expect(result.after.text).toBe("Your interest.");
+  expect(result.after.nested[0].message).toBe("Try Python.");
+  expect(result.after.signed_text).toBe("  Keep  these spaces.\n");
+  expect(result.after.subjects).toEqual(["computer science "]);
+});

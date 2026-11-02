@@ -1,4 +1,4 @@
-import { API_BASE_URL } from "./api";
+import { API_BASE_URL, cleanStudentData } from "./api";
 export async function directionRequest(path, payload) {
   let response;
   try {
@@ -13,7 +13,7 @@ export async function directionRequest(path, payload) {
       "Direction Finder could not be reached. Please try again; your answers remain on this screen.",
     );
   }
-  const data = await response.json().catch(() => null);
+  const data = cleanStudentData(await response.json().catch(() => null));
   if (!response.ok)
     throw new Error(
       typeof data?.detail === "string"
