@@ -1,5 +1,5 @@
 import { useState } from "react";
-import Journey from "../components/Journey";
+import PossibilityUniverse from "../components/PossibilityUniverse";
 import { identifyStudent } from "../services/students";
 
 export default function IdentityPage({ mode, onIdentified }) {
@@ -24,20 +24,13 @@ export default function IdentityPage({ mode, onIdentified }) {
   }
   return (
     <section className="identity-layout section-shell">
-      <aside className="identity-aside">
-        <span className="eyebrow">YOUR PATH STARTS WITH YOU</span>
-        <h1>
-          A starting point.
-          <br />
-          <em>Not a final answer.</em>
-        </h1>
-        <p>
-          One profile to bring your interests, experiments and next steps
-          together as you grow.
+      <aside className="identity-aside" aria-label="A universe of possibilities">
+        <PossibilityUniverse />
+        <p className="identity-art-caption">
+          Explore what interests you. Discover what you're capable of. Find a path that feels like yours.
         </p>
-        <Journey compact />
-        <a className="text-link" href="#example">
-          Just looking? Explore the example →
+        <a className="identity-example-link" href="#example">
+          Explore an example <span aria-hidden="true">↗</span>
         </a>
       </aside>
       <div className="form-card">
@@ -49,20 +42,12 @@ export default function IdentityPage({ mode, onIdentified }) {
             Login
           </a>
         </div>
-        <h2>{registering ? "Let’s get to know you." : "Welcome back."}</h2>
+        <h1>{registering ? "Let’s get to know you." : "Welcome back."}</h1>
         <p>
           {registering
             ? "Create your student profile to begin."
             : "Use the email you registered with to continue."}
         </p>
-        <div className="prototype-note">
-          <strong>Hackathon prototype</strong>
-          <p>
-            Email-only login is identification, not secure authentication.
-            Anyone who knows your email could access your profile. Use a
-            non-sensitive demo email and don’t share sensitive information.
-          </p>
-        </div>
         <form onSubmit={submit} aria-busy={busy}>
           {registering && (
             <label>
@@ -106,7 +91,7 @@ export default function IdentityPage({ mode, onIdentified }) {
                 Academic year <span>(optional)</span>
                 <select name="academic_year" defaultValue="" disabled={busy}>
                   <option value="">Select your year</option>
-                  {[1, 2, 3, 4, 5, 6].map((year) => (
+                  {[1, 2, 3, 4].map((year) => (
                     <option key={year} value={year}>
                       Year {year}
                     </option>

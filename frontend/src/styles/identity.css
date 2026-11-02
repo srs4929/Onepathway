@@ -1,31 +1,45 @@
 .identity-layout {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 90px;
-  padding-top: 65px;
+  gap: 65px;
+  padding-top: 45px;
   padding-bottom: 75px;
 }
 
 .identity-aside {
-  padding-top: 25px;
+  min-width: 0;
+  position: relative;
+  align-self: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
 }
 
-.identity-aside h1 {
-  font-size: 44px;
-  margin: 22px 0;
+.identity-universe {
+  display: block;
+  width: calc(100% + 45px);
+  max-width: 600px;
+  height: auto;
+  overflow: visible;
 }
 
-.identity-aside h1 em {
-  color: #6d7d49;
+.identity-example-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 44px;
+  margin-top: -8px;
+  font-size: 13px;
+  color: #52694b;
+  text-decoration: underline;
+  text-underline-offset: 5px;
+  text-decoration-color: #b6c1a6;
 }
 
-.identity-aside > p {
-  font-size: 14px;
-  color: #687260;
-  max-width: 370px;
-}
+.identity-example-link:hover { color: #243d35; text-decoration-color: currentColor; }
 
 .form-card {
+  align-self: center;
   background: #fffefa;
   border: 1px solid #dfe3d8;
   border-radius: 14px;
@@ -53,8 +67,9 @@
   font-weight: 700;
 }
 
-.form-card h2 {
+.form-card h1 {
   font-size: 29px;
+  letter-spacing: -1px;
 }
 
 .form-card > p {
@@ -63,23 +78,8 @@
   margin-top: 9px;
 }
 
-.prototype-note {
-  font-size: 11px;
-  padding: 12px 14px;
-  background: #f5f1e5;
-  border: 1px solid #e7dfc6;
-  border-radius: 6px;
-  margin: 22px 0;
-  color: #6d6042;
-}
-
-.prototype-note strong {
-  font-weight: 700;
-}
-
-.prototype-note p {
-  margin-top: 3px;
-  line-height: 1.7;
+.form-card > form {
+  margin-top: 22px;
 }
 
 form {
@@ -151,9 +151,6 @@ select {
     gap: 35px;
   }
 
-  .identity-aside h1 {
-    font-size: 37px;
-  }
 }
 
 @media (max-width: 700px) {
@@ -169,21 +166,40 @@ select {
     padding-top: 0;
   }
 
-  .identity-aside h1 {
-    font-size: 34px;
-    margin: 15px 0;
-  }
 
-  .identity-aside .compact {
-    display: none;
-  }
 
-  .identity-aside > .text-link {
-    margin-top: 14px;
-  }
 
   .form-card {
+  align-self: center;
     max-width: none;
     padding: 24px;
+  }
+}
+
+@media (max-width: 1000px) and (min-width: 701px) {
+  .identity-universe { width: 100%; }
+}
+
+@media (max-width: 700px) {
+  .identity-layout { gap: 14px; padding-top: 10px; }
+  .identity-aside { width: 100%; }
+  .identity-universe { width: auto; max-width: 100%; height: 185px; }
+  .identity-example-link { font-size: 12px; margin-top: -4px; min-height: 36px; }
+}
+.identity-art-caption {
+  max-width: 390px;
+  margin: 0 0 20px;
+  text-align: center;
+  font: 18px/1.65 Georgia, serif;
+  color: #52694b;
+}
+
+@media (max-width: 700px) {
+  .identity-universe { height: 165px; }
+  .identity-art-caption {
+    max-width: 330px;
+    margin-bottom: 10px;
+    font-size: 13px;
+    line-height: 1.6;
   }
 }

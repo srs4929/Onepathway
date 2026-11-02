@@ -60,9 +60,9 @@ class ProgressTests(checklist_tests.GoalChecklistTests):
         for t in first["tasks"]:t["completed"]=True
         self.persist(goal["input"],goal["plan"],goal["goal_id"])
         data=self.get();self.assertEqual(data["summary"]["completed_tasks"],2)
-        self.assertEqual(data["summary"]["completed_milestones"],0)
+        self.assertEqual(data["summary"]["completed_milestones"],1)
         self.assertEqual(data["summary"]["percentage"],50)
-        self.assertEqual(data["summary"]["remaining_estimated_hours"],6)
+        self.assertEqual(data["summary"]["remaining_estimated_hours"],3)
         first["status"]="completed"
         self.persist(goal["input"],goal["plan"],goal["goal_id"])
         data=self.get();self.assertEqual(data["summary"]["percentage"],50)

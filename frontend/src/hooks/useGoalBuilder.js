@@ -1,5 +1,12 @@
 import { useEffect, useState, useRef } from "react";
 import { goalRequest } from "../services/goals";
+function syncChecklist(milestone) {
+  const tasks = milestone.tasks || [];
+  if (!tasks.length) return milestone;
+  const checked = tasks.filter(task => task.completed).length;
+  const completed = checked === tasks.length;
+  return { ...milestone, completed, status: completed ? "completed" : checked ? "in_progress" : "pending" };
+}
 const initialInput = () => ({
   entry: "explore",
   saved_direction_id: null,
@@ -131,6 +138,12 @@ export function useGoalBuilder(studentId) {
     }
   }
   function edit(section, field, value) {
+    if (section === "plan" && field === "milestones") {
+      value = value.map(m => {
+        const old = current.plan.milestones.find(row => row.id === m.id);
+        return JSON.stringify(old?.tasks) !== JSON.stringify(m.tasks) ? syncChecklist(m) : m;
+      });
+    }
     revision.current++;
     setCurrent((previous) => ({
       ...previous,
@@ -146,7 +159,7 @@ export function useGoalBuilder(studentId) {
       plan: {
         ...previous.plan,
         milestones: previous.plan.milestones.map((row) =>
-          row.id === id ? { ...row, [field]: value } : row,
+          row.id === id ? (field === "tasks" ? syncChecklist({ ...row, tasks: value }) : { ...row, [field]: value }) : row,
         ),
       },
     }));
@@ -378,16 +391,13 @@ export function useGoalBuilder(studentId) {
       ...current,
       plan: {
         ...current.plan,
-        milestones: current.plan.milestones.map((m) =>
-          m.id === milestoneId
-            ? {
-                ...m,
-                tasks: m.tasks.map((task) =>
-                  task.id === taskId ? { ...task, completed } : task,
-                ),
-              }
-            : m,
-        ),
+        milestones: current.plan.milestones.map((m) => {
+          if (m.id !== milestoneId) return m;
+          const tasks = m.tasks.map((task) => task.id === taskId ? { ...task, completed } : task);
+          const checked = tasks.filter((task) => task.completed).length;
+          const done = tasks.length > 0 && checked === tasks.length;
+          return { ...m, tasks, completed: done, status: done ? "completed" : checked ? "in_progress" : "pending" };
+        }),
       },
     };
     setCurrent(updated);

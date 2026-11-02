@@ -1,4 +1,4 @@
-"""Milestone checklists use existing plan JSON; status remains independent."""
+"""Milestone checklists use existing plan JSON; checklist changes update milestone status automatically."""
 import copy
 import unittest
 from datetime import timedelta
@@ -51,7 +51,7 @@ class GoalChecklistTests(unittest.TestCase):
         result=self.client.get(f"/api/goals/students/{self.profiles.student_id}/{goal['goal_id']}")
         self.assertEqual(result.status_code,200,result.text);return result.json()
 
-    def test_check_uncheck_reload_and_explicit_milestone_completion(self):
+    def test_check_uncheck_reload_and_automatic_milestone_completion(self):
         goal=self.persist(self.input.model_dump(mode="json"),self.plan.model_dump(mode="json"))
         tasks=goal["plan"]["milestones"][0]["tasks"]
         self.assertEqual(len(tasks),2)
@@ -59,12 +59,12 @@ class GoalChecklistTests(unittest.TestCase):
         goal=self.persist(goal["input"],goal["plan"],goal["goal_id"])
         restored=self.reload(goal)
         self.assertTrue(all(t["completed"] for t in restored["plan"]["milestones"][0]["tasks"]))
-        self.assertFalse(restored["plan"]["milestones"][0]["completed"])
-        self.assertEqual(restored["plan"]["milestones"][0]["status"],"pending")
-        self.assertEqual(restored["progress"]["completed"],0)
+        self.assertTrue(restored["plan"]["milestones"][0]["completed"])
+        self.assertEqual(restored["plan"]["milestones"][0]["status"],"completed")
+        self.assertEqual(restored["progress"]["completed"],1)
         rpc=self.profiles.last_rpc
         self.assertTrue(rpc["p_goal"]["plan_data"]["plan"]["milestones"][0]["tasks"][0]["completed"])
-        self.assertFalse(rpc["p_milestones"][0]["completed"])
+        self.assertTrue(rpc["p_milestones"][0]["completed"])
         restored["plan"]["milestones"][0]["status"]="completed"
         restored=self.persist(restored["input"],restored["plan"],restored["goal_id"])
         self.assertEqual(restored["progress"]["completed"],1)
@@ -72,9 +72,32 @@ class GoalChecklistTests(unittest.TestCase):
         restored=self.persist(restored["input"],restored["plan"],restored["goal_id"])
         restored=self.reload(restored)
         self.assertFalse(restored["plan"]["milestones"][0]["tasks"][0]["completed"])
+        self.assertFalse(restored["plan"]["milestones"][0]["completed"])
+        self.assertEqual(restored["plan"]["milestones"][0]["status"],"in_progress")
+        self.assertEqual(restored["progress"]["completed"],0)
+        for task in restored["plan"]["milestones"][0]["tasks"]:task["completed"]=False
+        restored=self.persist(restored["input"],restored["plan"],restored["goal_id"])
+        self.assertEqual(self.reload(restored)["plan"]["milestones"][0]["status"],"pending")
+        for milestone in restored["plan"]["milestones"]:
+            for task in milestone["tasks"]:task["completed"]=True
+        restored=self.persist(restored["input"],restored["plan"],restored["goal_id"])
+        self.assertEqual(restored["status"],"completed")
+        self.assertEqual(restored["progress"]["percentage"],100)
+
+    def test_previously_checked_tasks_override_stale_saved_status_on_load(self):
+        goal=self.persist(self.input.model_dump(mode="json"),self.plan.model_dump(mode="json"))
+        raw=self.profiles.goals[goal["goal_id"]]["plan_data"]["plan"]["milestones"][0]
+        for task in raw["tasks"]:task["completed"]=True
+        # Simulate a checklist completed with the previous independent-status implementation.
+        self.assertFalse(self.profiles.rows[goal["goal_id"]][0]["completed"])
+        restored=self.reload(goal)
         self.assertTrue(restored["plan"]["milestones"][0]["completed"])
         self.assertEqual(restored["plan"]["milestones"][0]["status"],"completed")
         self.assertEqual(restored["progress"]["completed"],1)
+        self.assertEqual(restored["progress"]["percentage"],50)
+        saved=self.persist(restored["input"],restored["plan"],restored["goal_id"])
+        self.assertTrue(self.profiles.rows[saved["goal_id"]][0]["completed"])
+        for task in raw["tasks"]:task["completed"]=False
 
     def test_old_paragraph_goals_get_stable_tasks_without_rewriting_history(self):
         goal=self.persist(self.input.model_dump(mode="json"),self.plan.model_dump(mode="json"))

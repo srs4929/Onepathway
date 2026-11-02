@@ -1,32 +1,6 @@
 export const features = [
-  [
-    "01",
-    "Direction Finder",
-    "Discover a few possibilities.",
-    "Connect your interests, skills and experiences to 2–3 possible directions. Understand the trade-offs and explore more than one.",
-  ],
-  [
-    "02",
-    "Try Before You Commit",
-    "Get a feel for the real thing.",
-    "Test an interest with a practical experiment, a concrete deliverable and a reflection. Every discipline has a place here.",
-  ],
-  [
-    "03",
-    "Goal Builder",
-    "Make room for your next step.",
-    "Turn an outcome into milestones that fit your weekly hours and deadline. Adjust the plan when the numbers don’t add up.",
-  ],
-  [
-    "04",
-    "Opportunity & Commitment Manager",
-    "Choose what fits your life.",
-    "A future stage will help you evaluate opportunities alongside your goals and commitments.",
-  ],
-  [
-    "05",
-    "Progress & Recovery",
-    "Grow at your own pace.",
-    "Track progress, reflect on setbacks and revise your plan. Keep what you’ve learned, even when you change direction.",
-  ],
+  ["01", "Direction Finder", "Discover possible directions.", "Connect your interests, skills and experiences to possible directions. Understand why they may fit, compare alternatives and explore more than one."],
+  ["02", "Goal Builder", "Turn an ambition into a plan.", "Turn what you want to achieve into realistic milestones. Build a plan around your available time, skill level and target deadline."],
+  ["03", "Opportunity Finder", "Find meaningful ways to get involved.", "Discover practical participation pathways where you can contribute, collaborate and gain experience. Understand what you already bring and what you may need to prepare."],
+  ["04", "Progress & Recovery", "Keep moving, even when plans change.", "Track your progress, recognize difficulties and adjust your plan when things don't go as expected. Keep your completed work and learn from every step."],
 ];

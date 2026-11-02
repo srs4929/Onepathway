@@ -95,8 +95,7 @@ export default function GoalMilestone({
         </button>
       )}
       <p className="goal-checklist-note">
-        These checks track your tasks. Mark the step Completed separately when
-        you are ready.
+        Status updates automatically as you check or uncheck tasks.
       </p>
     </section>
   );

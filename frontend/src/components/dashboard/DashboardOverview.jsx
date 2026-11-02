@@ -19,11 +19,11 @@ const widgets = [
     section: "goal",
   },
   {
-    title: "Ongoing experiments",
-    icon: "experiment",
-    empty: "Room for your first experiment",
-    hint: "Put an interest into practice when you are ready.",
-    section: "experiment",
+    title: "Progress",
+    icon: "progress",
+    empty: "Your progress, at a glance",
+    hint: "Track your milestones, reflect and adjust your next steps.",
+    section: "progress",
   },
 ];
 
@@ -32,6 +32,8 @@ export default function DashboardOverview({ onNavigate, studentId }) {
   const [failed, setFailed] = useState(false);
   useEffect(() => {
     let active = true;
+    setGoals(null);
+    setFailed(false);
     if (!studentId) {
       setGoals([]);
       return;
@@ -48,7 +50,7 @@ export default function DashboardOverview({ onNavigate, studentId }) {
     };
   }, [studentId]);
   const connected = widgets.map((widget, index) => {
-    if (index > 1) return widget;
+
     if (failed)
       return {
         ...widget,
@@ -66,6 +68,32 @@ export default function DashboardOverview({ onNavigate, studentId }) {
       (total, goal) => total + (goal.progress?.completed || 0),
       0,
     );
+    if (index > 0) {
+      const total = goals.reduce((sum, goal) => sum + (goal.progress?.total || 0), 0);
+      const totalTasks = goals.reduce((sum, goal) => sum + (goal.progress?.total_tasks || 0), 0);
+      const completedTasks = goals.reduce((sum, goal) => sum + (goal.progress?.completed_tasks || 0), 0);
+      const percent = index === 1
+        ? (total ? Math.round(100 * completed / total) : 0)
+        : (totalTasks ? Math.round(100 * completedTasks / totalTasks) : 0);
+      const hasData = index === 1 ? total > 0 : totalTasks > 0;
+      return {
+        ...widget,
+        ring: {
+          percent: Math.min(100, Math.max(0, percent)),
+          value: hasData ? (index === 1 ? `${completed}/${total}` : `${percent}%`) : "—",
+          label: hasData ? (index === 1 ? "completed" : "complete") : "Start a goal",
+          description: hasData
+            ? (index === 1 ? `${completed} of ${total} milestones completed` : `${percent}% overall task completion`)
+            : "No saved progress yet",
+        },
+        empty: hasData
+          ? (index === 1 ? (completed ? "Small wins add up" : "Your first win is ahead") : (percent === 100 ? "Look how far you have come" : "Keep moving at your pace"))
+          : (index === 1 ? "Your milestones will appear here" : "Make room for your next step"),
+        hint: hasData
+          ? (index === 1 ? "Completed milestones across your saved goals." : `${completedTasks} of ${totalTasks} tasks completed across your saved goals.`)
+          : "Create a goal and save a plan to start tracking.",
+      };
+    }
     return index === 0
       ? {
           ...widget,
@@ -92,6 +120,15 @@ export default function DashboardOverview({ onNavigate, studentId }) {
             <span>{widget.title}</span>
             <DashboardIcon name={widget.icon} size={18} />
           </div>
+          {widget.ring && (
+            <div className="dash-summary-ring" role="img" aria-label={widget.ring.description}>
+              <svg viewBox="0 0 120 120" aria-hidden="true">
+                <circle className="dash-summary-ring-track" cx="60" cy="60" r="50" />
+                <circle className="dash-summary-ring-fill" cx="60" cy="60" r="50" pathLength="100" strokeDasharray={`${widget.ring.percent} 100`} />
+              </svg>
+              <div><strong>{widget.ring.value}</strong><span>{widget.ring.label}</span></div>
+            </div>
+          )}
           <h3>{widget.empty}</h3>
           <p>{widget.hint}</p>
           <button onClick={() => onNavigate(widget.section)}>

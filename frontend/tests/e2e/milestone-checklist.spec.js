@@ -1,7 +1,7 @@
 import { test, expect } from "@playwright/test";
 import { student } from "../helpers/students";
 
-test("checklists survive reload, uncheck, and never complete milestones automatically", async ({
+test("checklists automatically update status, survive reload and roll back failed saves", async ({
   page,
 }) => {
   const goalId = "f54ded4c-06dc-4c11-baa2-4f0a4ec584aa";
@@ -177,7 +177,7 @@ test("checklists survive reload, uncheck, and never complete milestones automati
   await expect(
     first().getByText("1 of 2 completed", { exact: true }),
   ).toBeVisible();
-  await expect(status()).toHaveValue("pending");
+  await expect(status()).toHaveValue("in_progress");
   await page.reload();
   await expect(
     page.getByRole("checkbox", { name: "Read a short guide.", exact: true }),
@@ -195,22 +195,16 @@ test("checklists survive reload, uncheck, and never complete milestones automati
   await expect(
     first().getByText("2 of 2 completed", { exact: true }),
   ).toBeVisible();
-  await expect(status()).toHaveValue("pending");
-  expect(stored.progress.completed).toBe(0);
-  const saved = page.waitForResponse(
-    (r) => r.url().endsWith("/api/goals/save") && r.status() === 201,
-  );
-  await status().selectOption("completed");
-  await saved;
   await expect(status()).toHaveValue("completed");
   expect(stored.progress.completed).toBe(1);
   await task("Read a short guide.", false);
   await page.reload();
-  await expect(status()).toHaveValue("completed");
-  await expect(
-    first().getByText("1 of 2 completed", { exact: true }),
-  ).toBeVisible();
-  expect(saves[0].plan.milestones[0].status).toBe("pending");
+  await expect(status()).toHaveValue("in_progress");
+  expect(stored.progress.completed).toBe(0);
+  await expect(first().getByText("1 of 2 completed", { exact: true })).toBeVisible();
+  await task("Write an introduction.", false);
+  await expect(status()).toHaveValue("pending");
+  expect(saves[0].plan.milestones[0].status).toBe("in_progress");
   expect(saves[0].plan.milestones[0].completed).toBe(false);
   failNextSave = true;
   const failed = page.waitForResponse(
@@ -227,6 +221,17 @@ test("checklists survive reload, uncheck, and never complete milestones automati
     "Your checklist could not be saved",
   );
   expect(stored.plan.milestones[1].tasks[0].completed).toBe(false);
+  await page.getByRole("button", { name: "Edit my plan", exact: true }).click();
+  await page.getByRole("button", { name: "Edit step", exact: true }).first().click();
+  await page.getByRole("checkbox", { name: "Read a short guide.", exact: true }).check();
+  await page.getByRole("checkbox", { name: "Write an introduction.", exact: true }).check();
+  await page.getByRole("button", { name: "Save step", exact: true }).click();
+  await expect(status()).toHaveValue("completed");
+  await page.getByRole("button", { name: "Edit step", exact: true }).first().click();
+  await page.getByRole("checkbox", { name: "Read a short guide.", exact: true }).uncheck();
+  await page.getByRole("checkbox", { name: "Write an introduction.", exact: true }).uncheck();
+  await page.getByRole("button", { name: "Save step", exact: true }).click();
+  await expect(status()).toHaveValue("pending");
   await page.setViewportSize({ width: 390, height: 844 });
   expect(
     await page.evaluate(

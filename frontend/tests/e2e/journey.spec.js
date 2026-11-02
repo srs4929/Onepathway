@@ -1,7 +1,7 @@
 import { test, expect } from "@playwright/test";
 import { student, mockProfiles, register } from "../helpers/students";
 
-test("landing explains all five stages and example stays separate from storage and API", async ({
+test("landing explains four connected stages and example stays separate from storage and API", async ({
   page,
 }) => {
   const calls = await mockProfiles(page);
@@ -9,7 +9,7 @@ test("landing explains all five stages and example stays separate from storage a
   await expect(page.getByRole("heading", { level: 1 })).toContainText(
     "You don't need your whole future figured out.",
   );
-  await expect(page.locator(".feature-card")).toHaveCount(5);
+  await expect(page.locator(".op-journey-stop")).toHaveCount(4);
   await page.getByRole("link", { name: "Explore an example" }).click();
   await expect(
     page.getByRole("heading", { name: "Alex Morgan" }),

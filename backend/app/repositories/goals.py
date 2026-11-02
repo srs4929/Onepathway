@@ -87,7 +87,7 @@ class GoalStore:
                 milestone.completed=bool(actual[str(milestone.id)]["completed"])
                 milestone.status="completed" if milestone.completed else "in_progress" if milestone.status=="in_progress" else "pending"
         result=response(GoalInput.model_validate(stored["input"]),plan,row["id"],stored.get("ai_status"),stored.get("saved_direction"))
-        result["status"]=row["status"]
+        result["status"]="completed" if all(m.completed for m in plan.milestones) else "active" if row["status"]=="completed" else row["status"]
         result["recovery_data"]=stored.get("recovery_data",{})
         result["activity_data"]=stored.get("activity_data")
         return result

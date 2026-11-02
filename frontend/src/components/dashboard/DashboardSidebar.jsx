@@ -48,7 +48,7 @@ export default function DashboardSidebar({
               <span>Overview</span>
               <i />
             </button>
-            {dashboardSections.map((section) => (
+            {dashboardSections.filter((section) => section.id !== "experiment").map((section) => (
               <button
                 key={section.id}
                 className={activeSection === section.id ? "is-active" : ""}

@@ -299,6 +299,12 @@ def validate_proposal(proposal):
 
 
 def response(input,plan,goal_id=None,ai_status=None,saved_direction=None):
+    # Checked work is authoritative even when older saved milestone rows are stale.
+    for milestone in plan.milestones:
+        checked = sum(task.completed for task in milestone.tasks)
+        if checked:
+            milestone.completed = checked == len(milestone.tasks)
+            milestone.status = "completed" if milestone.completed else "in_progress"
     validate_resource_ids(plan)
     resources={resource.id:resource.model_dump(mode="json") for resource in plan.resources}
     return {"goal_id":str(goal_id) if goal_id else None,"input":input.model_dump(mode="json"),"plan":plan.model_dump(mode="json"),"feasibility":evaluate(input,plan),"progress":summarize(plan),
@@ -360,6 +366,18 @@ def review(data,store=None):
 
 
 def save(data,store):
+    # Reconcile checklist changes on the server as well as in the browser.
+    # Preserve existing manual decisions when no task state has changed.
+    previous = store.get(data.student_id, data.goal_id) if data.goal_id else None
+    old_milestones = {m["id"]: m for m in (previous or {}).get("plan", {}).get("milestones", [])}
+    for milestone in data.plan.milestones:
+        old = old_milestones.get(str(milestone.id))
+        before = {t["id"]: t["completed"] for t in old.get("tasks", [])} if old else {}
+        after = {str(t.id): t.completed for t in milestone.tasks}
+        if (old and before != after) or any(after.values()):
+            checked = sum(after.values())
+            milestone.completed = bool(after) and checked == len(after)
+            milestone.status = "completed" if milestone.completed else "in_progress" if checked else "pending"
     reviewed=review(data,store)
     issues=reviewed["feasibility"]["issues"]
     # Invalid completion checks and missing basic information cannot become a saved plan.

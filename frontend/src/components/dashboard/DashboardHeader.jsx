@@ -39,6 +39,13 @@ export default function DashboardHeader({
           <i />
           {isExample ? "Example mode" : "Student workspace"}
         </span>
+        <img
+          className="dash-event-badge"
+          src={`${import.meta.env.BASE_URL}Built%20for%20AIgnite%202026.png`}
+          alt="Built for AIgnite Buildathon 2026"
+          width="2105"
+          height="747"
+        />
         <details className="dash-profile-menu" ref={profileMenuRef}>
           <summary aria-label="Open profile menu">
             <span className="dash-avatar">

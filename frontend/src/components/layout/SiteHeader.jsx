@@ -4,14 +4,26 @@ export default function SiteHeader({ route, profile, onLogout }) {
   return (
     <header className="site-header">
       <div className="header-inner">
-        <Brand />
+        <div className="header-branding">
+          <Brand />
+          <img
+            className="header-event-badge"
+            src={`${import.meta.env.BASE_URL}Built%20for%20AIgnite%202026.png`}
+            alt="Built for AIgnite Buildathon 2026"
+            width="2105"
+            height="747"
+          />
+        </div>
         <nav aria-label="Main navigation">
           <a
             className="nav-explainer"
             href="#landing"
-            onClick={() => {
-              if (route === "landing")
+            onClick={(event) => {
+              event.preventDefault();
+              if (route !== "landing") window.location.hash = "landing";
+              requestAnimationFrame(() => requestAnimationFrame(() => {
                 document.getElementById("how-it-works")?.scrollIntoView();
+              }));
             }}
           >
             Explore OnePath
