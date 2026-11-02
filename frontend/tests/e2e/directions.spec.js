@@ -72,3 +72,29 @@ for (const width of [1280, 375]) {
     await expect(page.locator(".finder-saved-tag")).toHaveCount(2);
   });
 }
+
+test("subject input preserves keyboard spaces and comma-separated multi-word subjects", async ({ page }) => {
+  await page.addInitScript(profile => {
+    localStorage.setItem("onepath.studentId", profile.id);
+    localStorage.setItem("onepath.student", JSON.stringify(profile));
+  }, student);
+  await page.route("**/api/directions/**", route => route.fulfill({ json:
+    route.request().url().endsWith("/options")
+      ? { discovery: {} }
+      : { finder_data: null, saved_directions: [], experiments: [] }
+  }));
+  await page.goto("/#directions");
+  const subjects = page.getByRole("textbox", { name: "Subjects you enjoy learning about" });
+  await subjects.fill("computer");
+  await subjects.press("Space");
+  await expect(subjects).toHaveValue("computer ");
+  await subjects.pressSequentially("science,");
+  await subjects.press("Space");
+  await expect(subjects).toHaveValue("computer science, ");
+  await subjects.pressSequentially("social psychology");
+  await expect(subjects).toHaveValue("computer science, social psychology");
+  await subjects.press("End");
+  await subjects.press("Space");
+  await subjects.press("Backspace");
+  await expect(subjects).toHaveValue("computer science, social psychology");
+});

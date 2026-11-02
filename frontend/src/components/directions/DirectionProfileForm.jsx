@@ -125,11 +125,11 @@ export default function DirectionProfileForm({
                 Subjects you enjoy learning about
                 <input
                   name="subjects"
-                  value={profile.subjects.join(", ")}
+                  value={profile.subjects.join(",")}
                   onChange={(e) =>
                     onChange(
                       "subjects",
-                      e.target.value.split(",").map((v) => v.trim()),
+                      e.target.value.split(","),
                     )
                   }
                   placeholder="e.g. biology, literature, economics"
