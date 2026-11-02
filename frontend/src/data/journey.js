@@ -21,7 +21,7 @@ export const features = [
     "04",
     "Opportunity & Commitment Manager",
     "Choose what fits your life.",
-    "Compare relevant opportunities with your skills, goals and commitments. See the preparation, time and trade-offs before you decide.",
+    "A future stage will help you evaluate opportunities alongside your goals and commitments.",
   ],
   [
     "05",

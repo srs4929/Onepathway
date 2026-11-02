@@ -1,3 +1,4 @@
+import OpportunityFinderPage from "./OpportunityFinderPage";
 import { useEffect, useRef, useState } from "react";
 import DirectionFinderPage from "./DirectionFinderPage";
 import ProgressTracking from "../components/dashboard/ProgressTracking";
@@ -87,7 +88,7 @@ export default function DashboardPage({
               ? "Direction Finder"
               : view === "goals"
                 ? "Goal Builder"
-                : activeSection === "progress" ? "Progress Tracking" : "Overview"
+                : activeSection === "opportunity" ? "Opportunity Finder" : activeSection === "progress" ? "Progress Tracking" : "Overview"
           }
           isMenuOpen={menuOpen}
           onMenuToggle={() => setMenuOpen(!menuOpen)}
@@ -116,6 +117,8 @@ export default function DashboardPage({
             <DirectionFinderPage profile={profile} isExample={isExample} />
           ) : view === "goals" ? (
             <GoalBuilderPage profile={profile} isExample={isExample} />
+          ) : activeSection === "opportunity" ? (
+            <OpportunityFinderPage profile={profile} isExample={isExample} />
           ) : activeSection === "progress" ? (
             <ProgressTracking studentId={profile.id} isExample={isExample} onReview={() => navigateSection("goal")} />
           ) : (

@@ -31,11 +31,11 @@ export const dashboardSections = [
   {
     id: "opportunity",
     label: "Opportunities",
-    title: "Opportunities & Commitments",
+    title: "Opportunity Finder",
     icon: "opportunity",
-    description: "Weigh opportunities against your goals and available time.",
+    description: "Discover practical ways to participate and gain experience.",
     preview:
-      "Opportunity matching and commitment checks are upcoming. You will always make the final decision.",
+      "Explore personalized participation pathways, save ideas and review a pathway in Goal Builder.",
   },
   {
     id: "progress",

@@ -47,6 +47,17 @@ export function useGoalBuilder(studentId) {
         setCurrent(selected || null);
         if (selected?.input) setInput(selected.input);
         setView(results[1].value.goals.length ? "workspace" : "builder");
+        try {
+          const key = `onepath.pathwayGoal.${studentId}`;
+          const seed = JSON.parse(sessionStorage.getItem(key) || "null");
+          if (seed && typeof seed.topic === "string" && typeof seed.specific_goal === "string") {
+            setInput({ ...initialInput(), ...seed, entry: "explore", saved_direction_id: null, outcome: "custom" });
+            setCurrent(null); setStep(1); setView("builder");
+            setMessage("Review this pathway and choose your availability before generating a plan.");
+            sessionStorage.removeItem(key);
+          }
+        } catch { /* A missing navigation hint leaves the normal workspace intact. */ }
+
       } else {
         setError(results[1].reason.message);
         setView("builder");

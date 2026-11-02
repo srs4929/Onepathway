@@ -49,7 +49,13 @@ class ProfileStore:
                     code = None
                 if method == "POST" and code == "23505":
                     raise HTTPException(409, "This email is already registered. Please log in.")
-                logger.warning("Profile database request failed (status %s)", response.status_code)
+                if table == "opportunity_finder_state" and code in ("PGRST205", "42P01"):
+                    logger.error("Opportunity Finder table is missing. Apply backend/migrations/004_opportunity_finder.sql in the Supabase SQL Editor, then retry.")
+                    raise HTTPException(503, {
+                        "code": "opportunity_storage_not_ready",
+                        "message": "Opportunity Finder storage is not set up yet. Ask the project developer to finish database setup, then retry.",
+                    })
+                logger.warning("Database request failed for %s (status %s, code %s)", table, response.status_code, code)
                 raise HTTPException(
                     503,
                     "Student profiles are temporarily unavailable. Please try again shortly.",

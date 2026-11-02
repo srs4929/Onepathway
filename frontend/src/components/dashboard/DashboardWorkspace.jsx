@@ -35,7 +35,7 @@ export default function DashboardWorkspace({ selected, onSelect }) {
                 <span>{section.description}</span>
               </span>
               <span className="dash-coming-label">
-                {["direction", "goal", "progress"].includes(section.id)
+                {["direction", "goal", "progress", "opportunity"].includes(section.id)
                   ? "Explore now"
                   : "Coming soon"}
               </span>

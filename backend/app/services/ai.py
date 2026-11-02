@@ -43,6 +43,8 @@ def failure_reason(error):
             except ValueError:body={}
             detail=body.get("error",{}) if isinstance(body,dict) else {}
             message=detail.get("message","") if isinstance(detail,dict) else str(detail)
+            if isinstance(detail,dict) and detail.get("code")=="json_validate_failed":
+                return "provider could not satisfy JSON schema (HTTP 400)"
             if "api key" in message.lower() and any(word in message.lower() for word in ("incorrect","invalid")):
                 return "invalid API key (HTTP 400)"
         if status in (401,403):return f"credentials or access denied (HTTP {status})"
@@ -54,6 +56,17 @@ def failure_reason(error):
         return "structured response validation failed: " + "; ".join(str(item["loc"])+" "+item["type"] for item in errors[:4])
     if isinstance(error,ValueError) and str(error)=="AI must supply observable completion checks":
         return "completion criteria are not observable"
+    # Only fixed application messages are logged; arbitrary exception text may contain data.
+    pathway_errors = {
+        "Unknown profile evidence": "pathway references unknown evidence IDs",
+        "Unsupported skill or experience": "pathway capability references are not demonstrated skills or experience",
+        "Preparation must cover exactly the missing prerequisites": "pathway preparation does not match missing required skills",
+        "Unsupported external or student claim": "pathway contains a prohibited external or student claim",
+        "A pathway must describe participation": "pathway title is a career label",
+        "Preparation duplicates an existing skill": "pathway preparation repeats an existing capability",
+    }
+    if isinstance(error,ValueError) and str(error) in pathway_errors:
+        return pathway_errors[str(error)]
     return "response parsing or validation failed"
 
 

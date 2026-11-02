@@ -7,6 +7,7 @@ from app.core.config import frontend_origins
 from app.api.routes.directions import router as directions_router
 from app.api.routes.goals import router as goals_router
 from app.api.routes.progress import router as progress_router
+from app.api.routes.opportunity_finder import router as opportunity_finder_router
 
 app = FastAPI(
     title="OnePath API",
@@ -23,8 +24,7 @@ app.include_router(students_router)
 app.include_router(directions_router)
 app.include_router(goals_router)
 app.include_router(progress_router)
-from app.api.routes.opportunities import router as opportunities_router
-app.include_router(opportunities_router)
+app.include_router(opportunity_finder_router)
 
 
 @app.get("/")
