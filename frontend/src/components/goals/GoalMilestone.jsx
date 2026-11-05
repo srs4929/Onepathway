@@ -4,6 +4,7 @@ export default function GoalMilestone({
   index,
   resources = {},
   editable = false,
+  protectCompletedTasks = false,
   onEdit,
   onRemove,
   onStatus,
@@ -44,7 +45,7 @@ export default function GoalMilestone({
                   aria-label={`Task ${index + 1} action`}
                   maxLength={500}
                   value={task.title}
-                  disabled={Boolean(busy)}
+                  disabled={Boolean(busy) || (protectCompletedTasks && task.completed)}
                   onChange={(e) =>
                     edit(
                       "tasks",
@@ -59,7 +60,7 @@ export default function GoalMilestone({
                 <button
                   type="button"
                   className="finder-text-button"
-                  disabled={Boolean(busy) || tasks.length === 1}
+                  disabled={Boolean(busy) || tasks.length === 1 || (protectCompletedTasks && task.completed)}
                   onClick={() =>
                     edit(
                       "tasks",

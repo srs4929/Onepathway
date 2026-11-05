@@ -52,8 +52,7 @@ def legacy_checklist(description, title, milestone_id):
     text=(description or title).strip()
     protected=text.replace("e.g.","e<dot>g<dot>").replace("i.e.","i<dot>e<dot>")
     protected=re.sub(r"(?m)^\s*(?:[-*\u2022]|\d+[.)])\s+","",protected)
-    actions=r"write|create|read|watch|record|review|compare|test|try|build|design|collect|identify|list|prepare|practise|practice|revise|document|research|choose|draft|complete|find|solve|present|analyze|summarize"
-    parts=re.split(r"\n+|(?<=[.!?;])\s+(?=[A-Z])|,?\s+and\s+(?=(?:"+actions+r")\b)",protected,flags=re.I)
+    parts=re.split(r"\n+|(?<=[.!?;])\s+(?=[A-Z])",protected)
     parts=[re.sub(r"^\s*(?:[-*\u2022]|\d+[.)])\s+","",part).replace("<dot>",".").strip() for part in parts]
     parts=[chunk for part in parts if part for chunk in textwrap.wrap(part,width=500,break_long_words=True,break_on_hyphens=False)]
     if len(parts)>30:parts=textwrap.wrap(text,width=500,break_long_words=True,break_on_hyphens=False)

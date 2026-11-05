@@ -91,4 +91,4 @@ def evaluate(input,plan,as_of=None):
     if input.skill_level=="unsure":
         suggestions.append("After trying the first step, adjust the hours if the work feels easier or harder than expected.")
     status="Not feasible" if issues else "Feasible with adjustments" if capacity>0 and remaining/capacity>.85 else "Feasible"
-    return {"status":status,"as_of":as_of.isoformat(),"weeks_until_deadline":round(weeks,2),"weekly_hours":hours,"available_capacity":round(capacity,2),"total_estimated_hours":total,"remaining_estimated_hours":remaining,"overload_hours":round(max(0,remaining-capacity),2),"issues":issues,"notes":notes,"suggestions":suggestions,"milestone_checks":checks}
+    return {"status":status,"as_of":as_of.isoformat(),"weeks_until_deadline":round(weeks,2),"weekly_hours":hours,"available_capacity":round(capacity,2),"workload_fits_available_time":remaining<=capacity+0.001,"total_estimated_hours":total,"remaining_estimated_hours":remaining,"overload_hours":round(max(0,remaining-capacity),2),"issues":issues,"notes":notes,"suggestions":suggestions,"milestone_checks":checks}

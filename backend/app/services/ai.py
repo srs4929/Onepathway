@@ -10,6 +10,7 @@ from pydantic import ValidationError
 from app.core.config import ai_settings
 from app.knowledge.catalog import vocabulary
 from app.schemas.directions import AIResult
+from app.schemas.progress import RecoveryProposalRejected
 from app.services.matching import mentions, source_answers
 
 logger = logging.getLogger(__name__)
@@ -45,6 +46,8 @@ def failure_reason(error):
             message=detail.get("message","") if isinstance(detail,dict) else str(detail)
             if isinstance(detail,dict) and detail.get("code")=="json_validate_failed":
                 return "provider could not satisfy JSON schema (HTTP 400)"
+            if "schema" in message.lower() and "too many states" in message.lower():
+                return "response schema too complex for provider (HTTP 400)"
             if "api key" in message.lower() and any(word in message.lower() for word in ("incorrect","invalid")):
                 return "invalid API key (HTTP 400)"
         if status in (401,403):return f"credentials or access denied (HTTP {status})"
@@ -57,6 +60,15 @@ def failure_reason(error):
     if isinstance(error,ValueError) and str(error)=="AI must supply observable completion checks":
         return "completion criteria are not observable"
     # Only fixed application messages are logged; arbitrary exception text may contain data.
+    recovery_errors = {
+        "Recovery schedule is not feasible": "recovery plan failed workload or deadline checks",
+        "Recovery change does not address difficulty": "recovery plan failed difficulty-specific change checks",
+        "Recovery completed work was changed": "recovery plan changed protected completed work",
+        "Recovery plan identity or structure changed": "recovery plan failed identity or structure checks",
+        "Unknown affected milestone": "recovery explanation references an unknown milestone",
+    }
+    if isinstance(error, ValueError) and str(error) in recovery_errors:
+        return recovery_errors[str(error)]
     pathway_errors = {
         "Unknown profile evidence": "pathway references unknown evidence IDs",
         "Unsupported skill or experience": "pathway capability references are not demonstrated skills or experience",
@@ -70,12 +82,43 @@ def failure_reason(error):
     return "response parsing or validation failed"
 
 
+def recovery_output_schema(schema):
+    """Keep the provider grammar small; Pydantic still enforces the full contract.
+
+    Nested array/string bounds and UUID matchers make the full persistence schema
+    too expensive for constrained decoding. Never change the local response model.
+    All identity/status fields are required so defaults cannot invent saved work.
+    """
+    def simplify(node):
+        if isinstance(node, dict):
+            clean = {key: simplify(value) for key, value in node.items() if key not in {
+                "title", "default", "minLength", "maxLength", "minItems", "maxItems",
+                "minimum", "maximum", "exclusiveMinimum", "exclusiveMaximum", "format",
+            }}
+            if node.get("type") == "object":
+                # Property names (including the field named 'title') are data, not keywords.
+                clean["properties"] = {key: simplify(value) for key, value in node.get("properties", {}).items()}
+                clean["required"] = list(clean["properties"])
+                clean["additionalProperties"] = False
+            return clean
+        if isinstance(node, list):
+            return [simplify(value) for value in node]
+        return node
+    small = simplify(schema)
+    task = small.get("$defs", {}).get("MilestoneTask")
+    if task:
+        task["properties"]["id"] = {"anyOf": [{"type": "string"}, {"type": "null"}]}
+    return small
+
+
 class AIService:
     def __init__(self, transport=None):
         self.transport = transport
 
     def _call(self, provider, key, payload, response_model=AIResult, instructions=INSTRUCTIONS, grounded=False, model=None):
         schema = response_model.model_json_schema()
+        if payload.get("task") == "recovery" and not grounded:
+            schema = recovery_output_schema(schema)
         prompt = instructions + "\nTask data:\n" + json.dumps(payload, ensure_ascii=False)
         if grounded:
             prompt += "\nReturn JSON only, without a Markdown fence, matching this schema: " + json.dumps(schema)
@@ -120,12 +163,13 @@ class AIService:
             start=text.find("{");end=text.rfind("}")
             if start<0 or end<start:raise ValueError("Missing search result JSON")
             text=text[start:end+1]
-        result=response_model.model_validate_json(text)
+        result=response_model.model_validate_json(text, context={"original_milestones": payload.get("milestones")} if payload.get("task") == "recovery" else None)
         if grounded:result._grounding_urls=list(dict.fromkeys(citations))[:12]
         return result
 
     def run(self, task, data, validate=None, *, response_model=AIResult, instructions=INSTRUCTIONS, grounded=False, single_fallback=False):
         attempts = []
+        request_data = dict(data)
         settings=ai_settings()
         models=[("gemini","GEMINI_API_KEY",settings["GEMINI_MODEL"]),("groq","GROQ_API_KEY",settings["GROQ_MODEL"])]
         if not single_fallback and settings["GROQ_FALLBACK_MODEL"] and settings["GROQ_FALLBACK_MODEL"]!=settings["GROQ_MODEL"]:
@@ -137,11 +181,13 @@ class AIService:
                 attempts.append(provider + (": cooling down after quota/access error" if cooling else ": not configured"))
                 continue
             try:
-                result = self._call(provider, key, {"task": task, **data}, response_model=response_model, instructions=instructions, grounded=grounded, model=model)
+                result = self._call(provider, key, {"task": task, **request_data}, response_model=response_model, instructions=instructions, grounded=grounded, model=model)
                 if validate: validate(result)
                 return result, {"provider": provider, "model":model, "mode": "AI-enhanced", "detail": "; ".join(attempts) or "Validated structured output"}
             except (httpx.HTTPError, ValueError, KeyError, IndexError, TypeError, AttributeError) as error:
                 # Deliberately avoid logging provider bodies, credentials or student text.
+                if task == "recovery" and isinstance(error, RecoveryProposalRejected):
+                    request_data["validation_feedback"] = error.feedback
                 reason=failure_reason(error)
                 logger.warning("%s AI task %s failed: %s", provider, task, reason)
                 attempts.append(provider + ": " + reason)

@@ -13,6 +13,7 @@ test("saved progress syncs with Goal Workspace and recovery requires explicit ap
     feasibility: { status: "Feasible", remaining_estimated_hours: 3, total_estimated_hours: 3, available_capacity: 32, weekly_hours: 4, weeks_until_deadline: 8, issues: [], notes: [], suggestions: [], milestone_checks: [] },
     progress: { completed: 0, total: 1 },
   };
+  let failRecoveryValidation = false;
   let difficulty = null, suggestion = null, aiCalls = 0, failAI = false, saveCalls = 0, failTaskSave = false;
   const events = [];
   const activity = () => {
@@ -27,6 +28,23 @@ test("saved progress syncs with Goal Workspace and recovery requires explicit ap
     const weeks=Array.from({length:12},(_,i)=>({start:days[i*7].date,count:days.slice(i*7,i*7+7).reduce((sum,d)=>sum+(d.count||0),0),partial:i===11}));
     return { days,weeks,recorded_completions:events.length,has_activity:events.length>0,as_of:today };
   };
+  // Backend-shaped checked responses; deliberately keep AI prose contradictory.
+  const checkedRecovery = (proposed) => ({
+    valid: true, input: { ...goal.input, target_deadline: proposed.deadline }, plan: { ...goal.plan, milestones: proposed.milestones },
+    feasibility: { ...goal.feasibility, remaining_estimated_hours: proposed.milestones[0].estimated_hours },
+    review: {
+      message: difficulty?.kind === "interest" ? "You still want to record a presentation, but would prefer different activities." : "Time is limited right now. Let's make room for your presentation.",
+      actions: [proposed.milestones[0].tasks[0].title, "Review the suggested plan and decide whether this approach suits you."],
+      why: "These changes give you a more manageable place to begin.",
+      full_plan: proposed.milestones,
+      reason: difficulty?.kind === "interest" ? "You said you have lost interest. These changes offer different activities toward the same goal." : "You said time is limited. These changes reduce unfinished work or give you more time to finish it.",
+      unchanged: "Your original goal, chosen direction, completed milestones and completed tasks stay unchanged.",
+      workload: { before: goal.plan.milestones[0].estimated_hours, after: proposed.milestones[0].estimated_hours }, deadline: null,
+      changes: [{ id: goal.plan.milestones[0].id, title: goal.plan.milestones[0].title,
+        fields: { estimated_hours: { before: goal.plan.milestones[0].estimated_hours, after: proposed.milestones[0].estimated_hours } },
+        tasks: [{ before: goal.plan.milestones[0].tasks[0].title, after: proposed.milestones[0].tasks[0].title }] }],
+    },
+  });
   const state = () => ({ goal, difficulty, suggestion, activity: activity(), feasibility: goal.feasibility, warnings: [],
     milestones: goal.plan.milestones.map(m => ({ ...m, display_status: m.completed ? "Completed" : "In Progress", completed_tasks: m.tasks.filter(t=>t.completed).length, total_tasks: 1, task_percentage: m.tasks[0].completed ? 100 : 0 })),
     summary: { percentage: goal.plan.milestones[0].tasks.filter(t=>t.completed).length / goal.plan.milestones[0].tasks.length * 100, completed_milestones: goal.plan.milestones[0].completed ? 1 : 0, total_milestones: 1, remaining_milestones: goal.plan.milestones[0].completed ? 0 : 1, completed_tasks: goal.plan.milestones[0].tasks[0].completed ? 1 : 0, total_tasks: 1, remaining_estimated_hours: goal.plan.milestones[0].completed ? 0 : goal.plan.milestones[0].estimated_hours } });
@@ -44,10 +62,12 @@ test("saved progress syncs with Goal Workspace and recovery requires explicit ap
     if (path.endsWith("/suggestions")) {
       aiCalls++;
       if (failAI) return route.fulfill({ status: 503, json: { detail: { code: "recovery_generation_failed", message: "We couldn't generate recovery suggestions right now. Please try again later." } } });
-      suggestion = { id: "62b58bdf-6463-4ac0-a355-83264b43bec8", proposal: { understanding: "You have limited time.", adjustments: [{ title: "Make the next step smaller", explanation: "Keep your outline short.", affected_milestones: [goal.plan.milestones[0].id], proposed_changes: "Reduce optional detail", reason: "Leave room for classes", workload_impact: "One hour less" }], trade_offs: ["Less detail in the first outline"], cautions: ["Time estimates may change"], proposed_plan: { deadline: date, milestones: structuredClone(goal.plan.milestones).map(m => ({ ...m, estimated_hours: 2 })) } }, validation: { valid: true, feasibility: { ...goal.feasibility, remaining_estimated_hours: 2 } } };
+      suggestion = { id: "62b58bdf-6463-4ac0-a355-83264b43bec8", proposal: { understanding: "You have limited time.", adjustments: [{ title: "Make the next step smaller", explanation: "Keep your outline short.", affected_milestones: [goal.plan.milestones[0].id], proposed_changes: "Reduce optional detail", reason: "Leave room for classes", workload_impact: "JSON: 999 hours, 1/500 capacity, system prompt" }], trade_offs: ["Less detail in the first outline"], cautions: ["Time estimates may change"], proposed_plan: { deadline: date, milestones: structuredClone(goal.plan.milestones).map(m => ({ ...m, estimated_hours: 2, tasks: m.tasks.map(t => ({ ...t, title: "List three main points" })) })) } }, validation: { valid: true, feasibility: { ...goal.feasibility, remaining_estimated_hours: 2 } } };
+      suggestion.validation = checkedRecovery(suggestion.proposal.proposed_plan);
       return route.fulfill({ json: state() });
     }
-    if (path.endsWith("/progress/validate")) return route.fulfill({ json: { valid: true, feasibility: { ...goal.feasibility, remaining_estimated_hours: 2 } } });
+    if (path.endsWith("/progress/validate") && failRecoveryValidation) return route.fulfill({ status: 422, json: { detail: "Recovery cannot invent completed tasks." } });
+    if (path.endsWith("/progress/validate")) return route.fulfill({ json: checkedRecovery(route.request().postDataJSON().proposed_plan) });
     if (path.endsWith("/accept")) { goal.plan.milestones = route.request().postDataJSON().proposed_plan.milestones; goal.feasibility={...goal.feasibility,remaining_estimated_hours:2}; suggestion = null; return route.fulfill({ json: state() }); }
     if (path.endsWith("/reject")) { suggestion = null; return route.fulfill({ json: state() }); }
     if (path.endsWith("/validate")) { const data=route.request().postDataJSON(); return route.fulfill({ json: { ...goal, input: data.input, plan: data.plan } }); }
@@ -78,7 +98,7 @@ test("saved progress syncs with Goal Workspace and recovery requires explicit ap
   await expect(page.getByText("1 task check", {exact:true})).toBeVisible();
   await expect(page.locator(".pd-week-bar")).toHaveCount(12);
   await page.locator(".pd-timeline summary").click();
-  const taskCheck=page.locator(".pd-task-list").getByRole("checkbox",{name:"Write an outline",exact:true});
+  const taskCheck=page.locator(".pd-task-list").getByRole("checkbox").first();
   await expect(taskCheck).toBeEnabled();
   await expect(taskCheck).toBeChecked();
   await expect(page.locator(".pd-task-list label")).toHaveCSS("font-size","16px");
@@ -120,23 +140,74 @@ test("saved progress syncs with Goal Workspace and recovery requires explicit ap
   expect(aiCalls).toBe(0);
   failAI=true;
   await page.getByRole("button", { name: "Create my recovery plan" }).click();
-  await expect(page.getByText("We couldn't generate recovery suggestions right now. Please try again later.")).toBeVisible();
+  await expect(page.getByText("We couldn't prepare a recovery plan right now. Your existing plan is unchanged. Please try again.")).toBeVisible();
   failAI=false;
   await page.getByRole("button", { name: "Create my recovery plan", exact: true }).click();
-  await expect(page.getByRole("heading", { name: "A possible way forward" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Your suggested way forward" })).toBeVisible();
   expect(aiCalls).toBe(2);
+  const recovery = page.locator("#recovery-assistance");
+  await expect(recovery.getByText("Your original goal, chosen direction, completed milestones and completed tasks stay unchanged.", { exact: false })).toBeVisible();
+  await expect(recovery.getByRole("region", { name: "Before: Prepare your talk" })).toContainText("3 hours");
+  await expect(recovery.getByRole("region", { name: "After: Prepare your talk" })).toContainText("2 hours");
+  await expect(recovery.getByText("You have limited time.")).not.toBeVisible();
+  await expect(recovery.getByText("You have limited time.")).toHaveCount(0);
+  await expect(recovery.getByText(/999 hours|1\/500|system prompt|JSON/)).toHaveCount(0);
+  await expect(recovery.getByRole("heading", { name: "Here's what you can try", exact: true })).toBeVisible();
+  await expect(recovery.getByRole("heading", { name: "Why this might help", exact: true })).toBeVisible();
+  await expect(recovery.getByRole("heading", { name: "Your full proposed plan", exact: true })).toBeVisible();
+  await expect(recovery.locator("details, summary, select")).toHaveCount(0);
+  await expect(recovery.getByRole("region", { name: "After: Prepare your talk" })).toContainText("List three main points");
+  await expect(recovery.getByText("Goal finish date", { exact: true })).toHaveCount(0);
+  await page.setViewportSize({ width: 390, height: 844 });
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+  await page.setViewportSize({ width: 1440, height: 1050 });
   expect(goal.plan.milestones[0].estimated_hours).toBe(3);
   await page.reload();
-  await expect(page.getByRole("heading", { name: "A possible way forward" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Your suggested way forward" })).toBeVisible();
   expect(aiCalls).toBe(2);
   await page.getByRole("button", { name: "Edit Plan", exact: true }).click();
   await page.getByLabel("Estimated time (hours)").fill("1");
   await expect(page.getByRole("button", { name: "Accept Changes" })).toBeDisabled();
+  await expect(page.locator(".pd-recovery-comparison")).toHaveCount(0);
+  failRecoveryValidation = true;
+  await page.getByRole("button", { name: "Validate edits" }).click();
+  await expect(page.getByText("We couldn't check or save this recovery plan. Your existing plan is unchanged. Please review it and try again.")).toBeVisible();
+  await expect(page.getByText("Recovery cannot invent completed tasks.")).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "Accept Changes" })).toBeDisabled();
+  expect(goal.plan.milestones[0].estimated_hours).toBe(3);
+  failRecoveryValidation = false;
   await page.getByRole("button", { name: "Validate edits" }).click();
   await expect(page.getByRole("button", { name: "Accept Changes" })).toBeEnabled();
   await page.getByRole("button", { name: "Reject Suggestions" }).click();
   expect(goal.plan.milestones[0].estimated_hours).toBe(3);
+  await page.getByRole("button", { name: "Update difficulty" }).click();
+  await page.getByLabel("Other priorities", { exact: true }).check();
+  await expect(page.getByLabel("I still have 4 hours each week for this goal.")).not.toBeChecked();
+  await page.getByLabel("What other priorities need your time?").fill("Exams are approaching, but my saved hours still fit.");
+  await page.getByLabel("I still have 4 hours each week for this goal.").check();
+  await page.getByRole("button", { name: "Continue", exact: true }).click();
+  expect(difficulty.availability_confirmed).toBe(true);
+  await page.getByRole("button", { name: "Update difficulty" }).click();
+  await page.getByLabel("Lost interest", { exact: true }).check();
+  await page.getByLabel("I no longer want this goal", { exact: true }).check();
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.locator(".pd-interest-choices").screenshot({ path: "test-results/interest-choices-mobile.png" });
+  await page.setViewportSize({ width: 1440, height: 1050 });
+  await page.locator(".pd-interest-choices").screenshot({ path: "test-results/interest-choices-desktop.png" });
+  const aiBeforeGoalChoice = aiCalls;
+  await page.getByRole("button", { name: "Continue", exact: true }).click();
+  await expect(page.getByRole("button", { name: "Create my recovery plan", exact: true })).toHaveCount(0);
+  await expect(page.getByText("You don't have to keep pursuing a goal you no longer want. Take time to explore what matters to you now.")).toBeVisible();
+  await expect(page.getByRole("link", { name: "edit your goal in Goal Workspace" })).toHaveAttribute("href", "#goals");
+  expect(aiCalls).toBe(aiBeforeGoalChoice);
+  expect(goal.plan.milestones[0].estimated_hours).toBe(3);
+  await page.getByRole("button", { name: "Update difficulty" }).click();
+  await page.getByLabel("I still want the goal, but not these activities", { exact: true }).check();
+  await page.getByLabel("What topic or activity would you enjoy trying?").fill("List the main points before writing a full outline");
+  await page.getByRole("button", { name: "Continue", exact: true }).click();
+  await expect(page.getByRole("link", { name: "return to direction exploration" })).toHaveAttribute("href", "#directions");
   await page.getByRole("button", { name: "Create my recovery plan" }).click();
+  await expect(page.getByText("You still want to record a presentation, but would prefer different activities.")).toBeVisible();
   await page.getByRole("button", { name: "Accept Changes" }).click();
   await expect(page.getByText("Changes saved. Goal Workspace and Progress Tracking now use your updated plan.")).toBeVisible();
   expect(goal.plan.milestones[0].estimated_hours).toBe(2);
@@ -321,4 +392,116 @@ test("visual states, grouped warnings and empty history use saved backend values
   await expect(page.locator(".pd-heat-cell.pd-intensity-0")).toHaveCount(days.filter(d=>!d.future).length);
   await expect(page.locator(".pd-week-bar").first()).toHaveCSS("height","0px");
   expect(posts).toBe(0);
+});
+
+
+test("task breakdown keeps unchanged hours and dates out of the diff and protects completed work", async ({ page }) => {
+  const date = new Date(Date.now() + 56 * 86400000).toISOString().slice(0, 10);
+  const taskTitle = "Research your audience and collect examples and write a detailed introduction";
+  const step = { id: "remaining-step", title: "Prepare your talk", description: "Prepare an introduction", estimated_hours: 3, deadline: date,
+    completed: false, status: "in_progress", completion_criteria: ["Create an introduction"], resource_ids: [],
+    tasks: [{ id: "done-task", title: "Choose a topic", completed: true }, { id: "hard-task", title: taskTitle, completed: false }, { id: "optional-task", title: "Write an optional appendix", completed: false }] };
+  const done = { ...step, id: "done-step", title: "Pick your format", completed: true, status: "completed", tasks: [{ id: "done-format", title: "Choose a format", completed: true }] };
+  const finalStep = { ...step, id: "record-step", title: "Record your talk", tasks: [{ id: "record-final", title: "Record a short presentation", completed: false }] };
+  const goal = { goal_id: "breakdown-goal", status: "active", input: { topic: "Public speaking", specific_goal: "Record a presentation", weekly_hours: 4, target_deadline: date },
+    plan: { title: "Record a presentation", description: "Prepare a short talk", milestones: [done, step, finalStep] } };
+  const feasibility = { status: "Feasible", weekly_hours: 4, remaining_estimated_hours: 6, available_capacity: 32, issues: [], notes: [] };
+  const proposed = { deadline: date, milestones: [done, { ...step, tasks: [step.tasks[0], { ...step.tasks[1], title: "Choose your audience" }, { id: "new-task", title: "List two examples", completed: false }] }, finalStep] };
+  let suggestion = null, requests = 0;
+  const state = () => ({ goal, feasibility, warnings: [], activity: { days: [], weeks: [] }, difficulty: { kind: "difficult" }, suggestion,
+    milestones: goal.plan.milestones.map(m => ({ ...m, display_status: m.completed ? "Completed" : "In Progress", completed_tasks: m.tasks.filter(t => t.completed).length, total_tasks: m.tasks.length })),
+    summary: { percentage: 40, completed_milestones: 1, total_milestones: 3, completed_tasks: 2, total_tasks: 5, remaining_estimated_hours: 6 } });
+  await page.addInitScript(profile => { localStorage.setItem("onepath.student", JSON.stringify(profile)); localStorage.setItem("onepath.studentId", profile.id); sessionStorage.setItem("onepath.dashboardSection", "progress"); }, student);
+  await page.route("**/api/goals/**", async route => {
+    const path = new URL(route.request().url()).pathname;
+    if (path.endsWith(`/students/${student.id}`)) return route.fulfill({ json: { goals: [goal] } });
+    if (path.endsWith("/suggestions")) {
+      requests++;
+      if (requests === 1) return route.fulfill({ status: 422, json: { detail: { code: "recovery_no_improvement", message: "Internal validation details must not appear" } } });
+      suggestion = { id: "suggestion", proposal: { understanding: "JSON system prompt 999 hours", proposed_plan: proposed }, validation: {
+        valid: true, input: goal.input, plan: { ...goal.plan, milestones: proposed.milestones }, feasibility,
+        review: { message: "The next task feels challenging. A smaller starting point can help.", actions: ["Choose your audience", "List two examples"], why: "Smaller actions give you a manageable place to begin.", full_plan: proposed.milestones, reason: "These smaller actions keep you working toward the same goal.", unchanged: "Your original goal, chosen direction, completed milestones and completed tasks stay unchanged.", workload: null, deadline: null, outcome_warnings: ["Prepare your talk may no longer cover creating an introduction."],
+          changes: [{ id: step.id, title: step.title, fields: {}, tasks: [{ before: taskTitle, after: "Choose your audience" }, { before: null, after: "List two examples" }, { before: "Write an optional appendix", after: null }] }] },
+      } };
+    }
+    return route.fulfill({ json: state() });
+  });
+  await page.goto("/#dashboard");
+  await page.getByRole("button", { name: "Create my recovery plan", exact: true }).click();
+  await expect(page.getByText("We couldn't find a helpful adjustment that fits your plan. Your existing plan is unchanged. Try describing what feels difficult in more detail.")).toBeVisible();
+  await expect(page.getByText("Internal validation details must not appear")).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "Accept Changes" })).toHaveCount(0);
+  expect(goal.plan.milestones[1].tasks[1].title).toBe(taskTitle);
+  await page.getByRole("button", { name: "Create my recovery plan", exact: true }).click();
+  const recovery = page.locator("#recovery-assistance");
+  await expect(recovery.locator(".pd-proposal-card")).toHaveCount(1);
+  await expect(recovery.getByRole("region", { name: "After: Prepare your talk" }).getByText("Choose your audience", { exact: true })).toBeVisible();
+  const taskChanges = recovery.getByRole("region", { name: "Task changes: Prepare your talk" });
+  await expect(taskChanges.getByText("List two examples", { exact: true })).toHaveCount(1);
+  await expect(taskChanges.getByText("Write an optional appendix", { exact: true })).toHaveCount(1);
+  await expect(recovery.locator(".pd-recovery-comparison")).not.toContainText("List two examples");
+  await expect(recovery.getByText("New activity", { exact: true })).toHaveCount(0);
+  await expect(recovery.getByText("Removed from the plan", { exact: true })).toHaveCount(0);
+  await expect(recovery.getByRole("alert")).toContainText("Check learning outcomes before accepting");
+  await expect(recovery.locator(".pd-recovery-full-plan > ol > li > h4:first-of-type")).toHaveText([/^1\./, /^2\./, /^3\./]);
+  await expect(recovery.locator(".pd-proposal-summary")).toHaveCount(0);
+  await expect(recovery.getByText("Your deadline stays the same.", { exact: true })).toBeVisible();
+  await expect(recovery.getByText("Your estimated workload stays the same.", { exact: true })).toBeVisible();
+  await expect(recovery.locator("details, summary, select")).toHaveCount(0);
+  await expect(recovery.getByText(/JSON|999 hours|system prompt/)).toHaveCount(0);
+  await page.setViewportSize({ width: 390, height: 844 });
+  await recovery.screenshot({ path: "test-results/recovery-card-mobile.png" });
+  await page.setViewportSize({ width: 1440, height: 1100 });
+  await recovery.screenshot({ path: "test-results/recovery-card-desktop.png" });
+  await page.getByRole("button", { name: "Edit Plan", exact: true }).click();
+  await expect(recovery.locator("details, summary, select")).toHaveCount(0);
+  await expect(recovery.locator(".goal-milestone-number")).toHaveText(["2", "3"]);
+  await expect(recovery.getByLabel("Task 1 action", { exact: true }).first()).toBeDisabled();
+  await expect(recovery.getByRole("button", { name: "Remove task", exact: true }).first()).toBeDisabled();
+  expect(goal.plan.milestones[0].completed).toBe(true);
+  expect(goal.plan.milestones[1].tasks[0].completed).toBe(true);
+  await page.setViewportSize({ width: 390, height: 844 });
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+});
+
+
+test("optional deadline changes explain priorities and keep confirmed availability unchanged", async ({ page }) => {
+  const before = new Date(Date.now() + 56 * 86400000).toISOString().slice(0, 10);
+  const after = new Date(Date.now() + 58 * 86400000).toISOString().slice(0, 10);
+  const step = { id: "project-step", title: "Finish the presentation", description: "Record the final version", estimated_hours: 3, deadline: before, completed: false,
+    status: "pending", tasks: [{ id: "record-task", title: "Record the final presentation", completed: false }], completion_criteria: ["Record the presentation"] };
+  const goal = { goal_id: "optional-extension", status: "active", input: { topic: "Public speaking", specific_goal: "Record a presentation", weekly_hours: 5, target_deadline: before },
+    plan: { title: "Record a presentation", description: "Prepare a short talk", milestones: [step] } };
+  const changedStep = { ...step, deadline: after };
+  const reason = "Since you have other responsibilities right now, giving yourself 2 extra days may make the remaining work easier to manage. This is optional: the estimated work already fits before your original finish date at your saved weekly hours.";
+  const availability = "You confirmed 5 hours each week for this goal. This suggestion keeps that availability unchanged.";
+  const state = { goal, warnings: [], activity: { days: [], weeks: [] }, difficulty: { kind: "priorities", description: "Exams are approaching", availability_confirmed: true },
+    feasibility: { status: "Feasible", remaining_estimated_hours: 3, available_capacity: 40 },
+    milestones: [{ ...step, display_status: "Pending", completed_tasks: 0, total_tasks: 1 }], summary: { percentage: 0, completed_milestones: 0, total_milestones: 1, completed_tasks: 0, total_tasks: 1, remaining_estimated_hours: 3 },
+    suggestion: { id: "optional-suggestion", proposal: { proposed_plan: { deadline: after, milestones: [changedStep] } }, validation: {
+      valid: true, input: { ...goal.input, target_deadline: after }, plan: { ...goal.plan, milestones: [changedStep] }, feasibility: { status: "Feasible", weekly_hours: 5, remaining_estimated_hours: 3, available_capacity: 41.43 },
+      review: { message: "Other responsibilities also need your time.", actions: ["Give yourself 2 extra days to finish the remaining work."], why: reason, availability_note: availability,
+        workload: null, deadline: { before, after, days_change: 2, required_for_current_scope: false }, unchanged: "Your completed work and original goal stay unchanged.", full_plan: [changedStep],
+        changes: [{ id: step.id, title: step.title, reason: "This suggested step date keeps the unfinished work within the proposed goal timeline.", fields: { deadline: { before, after } }, tasks: [] }] },
+    } },
+  };
+  let writes = 0;
+  await page.addInitScript(profile => { localStorage.setItem("onepath.student", JSON.stringify(profile)); localStorage.setItem("onepath.studentId", profile.id); sessionStorage.setItem("onepath.dashboardSection", "progress"); }, student);
+  await page.route("**/api/goals/**", async route => {
+    if (route.request().method() === "POST") writes++;
+    const path = new URL(route.request().url()).pathname;
+    return route.fulfill({ json: path.endsWith(`/students/${student.id}`) ? { goals: [goal] } : state });
+  });
+  await page.goto("/#dashboard");
+  const recovery = page.locator("#recovery-assistance");
+  await expect(recovery.getByText("Optional goal finish date", { exact: false })).toBeVisible();
+  await expect(recovery.getByText(reason, { exact: true })).toBeVisible();
+  await expect(recovery.getByText(availability, { exact: true })).toBeVisible();
+  await expect(recovery.locator(".pd-recovery-try")).toContainText("Give yourself 2 extra days to finish the remaining work.");
+  await expect(recovery.locator(".pd-change-reason")).toContainText("suggested step date");
+  await expect(recovery.locator(".pd-recovery-try")).not.toContainText("Review the suggested plan");
+  await expect(recovery.locator("details, select")).toHaveCount(0);
+  expect(writes).toBe(0);
+  expect(goal.input.target_deadline).toBe(before);
+  expect(goal.input.weekly_hours).toBe(5);
 });

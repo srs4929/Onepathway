@@ -134,5 +134,18 @@ class GoalChecklistTests(unittest.TestCase):
     def test_legacy_numbered_actions_do_not_become_number_only_tasks(self):
         milestone=PlanMilestone(title="Practise a talk",description="1. Read a short guide, e.g. a sample introduction.\n2. Write three points and record a practice talk.",estimated_hours=2)
         titles=[task.title for task in milestone.tasks]
-        self.assertEqual(titles,["Read a short guide, e.g. a sample introduction.","Write three points","record a practice talk."])
+        self.assertEqual(titles,["Read a short guide, e.g. a sample introduction.","Write three points and record a practice talk."])
         self.assertTrue(all(not task.completed for task in milestone.tasks))
+
+    def test_compound_actions_stay_together_and_explicit_tasks_keep_identity(self):
+        for description in ("Train and test a basic classifier.", "Compare precision and recall before choosing a model."):
+            step = PlanMilestone(title="Practise evaluation", description=description, estimated_hours=2)
+            self.assertEqual([task.title for task in step.tasks], [description])
+        raw = self.plan.model_dump(mode="json")
+        task = raw["milestones"][0]["tasks"][0]
+        task["title"] = "Train and test a basic classifier. Review its confusion matrix."
+        task["completed"] = True
+        saved = self.persist(self.input.model_dump(mode="json"), raw)
+        reloaded = self.reload(saved)
+        self.assertEqual(reloaded["plan"]["milestones"][0]["tasks"][0], task)
+        self.assertEqual(len(reloaded["plan"]["milestones"][0]["tasks"]), len(raw["milestones"][0]["tasks"]))
