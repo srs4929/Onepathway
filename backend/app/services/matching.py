@@ -8,7 +8,7 @@ from app.knowledge.catalog import directions
 from app.knowledge.discovery import AREAS, ACTIVITIES, WORK_STYLES, SCENARIOS, SIGNALS, TOPIC_ALIASES, EXPERIENCE_RELEVANCE
 from app.schemas.directions import FinderProfile
 
-WEIGHTS={"topics":.15,"scenarios":.40,"activities":.30,"work style":.15}
+WEIGHTS={"topics":.35,"scenarios":.25,"activities":.25,"work style":.15}
 RELATION={1:"Direct match",.7:"Strong related match",.4:"Weak related match",0:"No meaningful match"}
 ALIASES = {
     "writing": ["write", "blog", "essays"], "programming": ["coding", "code", "software", "java", "react"],

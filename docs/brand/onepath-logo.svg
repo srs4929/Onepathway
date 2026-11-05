@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="560" height="160" viewBox="0 0 560 160" role="img" aria-labelledby="title">
+  <title id="title">OnePath logo</title>
+  <svg x="24" y="24" width="112" height="112" viewBox="0 0 48 48">
+    <rect width="48" height="48" rx="24" fill="#2d5142"/>
+    <path d="M15 33 33 15M17 15h16v16" fill="none" stroke="#e7efbd" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+  </svg>
+  <text x="160" y="108" fill="#243d35" font-family="Segoe UI, Arial, sans-serif" font-size="78" font-weight="750" letter-spacing="-3">OnePath<tspan fill="#9caa66">.</tspan></text>
+</svg>

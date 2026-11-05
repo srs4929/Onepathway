@@ -4,7 +4,7 @@ from app.knowledge.catalog import get_direction
 from app.schemas.directions import FinderProfile, FinderResult
 from app.services.matching import match_profile, experiment_plan, profile_signals, coverage_for
 
-SCORE_NOTICE = "Profile alignment, not a probability of success. Base score: topics 15%, scenarios 40%, preferred activities 30%, work style 15%. Unanswered dimensions are omitted and remaining weights renormalized. Curated relevance: direct 1, strong .7, weak .4. Scenario priorities: 1, .7, .4, or equal weights when selected. Skills +5 max, experience +5 max, soft dislike penalty -15 max; final score clamped 0-100. Initial design assumptions, not empirically validated. No domain quotas. Scores within 3 points are nearly equally promising."
+SCORE_NOTICE = "Profile alignment, not a probability of success. Base score: topics 35%, scenarios 25%, preferred activities 25%, work style 15%. Unanswered dimensions are omitted and remaining weights renormalized. Curated relevance: direct 1, strong .7, weak .4. Scenario priorities: 1, .7, .4, or equal weights when selected. Skills +5 max, experience +5 max, soft dislike penalty -15 max; final score clamped 0-100. Initial design assumptions, not empirically validated. No domain quotas. Scores within 3 points are nearly equally promising."
 
 
 def interpret_profile(profile, ai=None):

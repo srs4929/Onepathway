@@ -81,7 +81,7 @@ class DirectionFinderTests(unittest.TestCase):
     def test_exact_formula_and_missing_dimension_renormalization(self):
         profile=FinderProfile(curiosity_areas=["technology","marketing"],ranked_scenarios=["product","launch","discovery"],preferred_activities=["people","analyze"])
         rows,_,_=match_profile(profile);marketing=next(row for row in rows if row["name"]=="Marketing")
-        expected=(.15*50+.4*(1.7/2.1*100)+.3*85)/.85
+        expected=(.35*50+.25*(1.7/2.1*100)+.25*85)/.85
         self.assertAlmostEqual(marketing["heuristic_points"],expected,delta=.1)
         self.assertIsNone(marketing["dimension_scores"]["work style"])
         self.assertAlmostEqual(sum(marketing["effective_weights"].values()),1)
