@@ -2,7 +2,7 @@
 Find your direction. Focus your efforts. 
 
 ## Overview
-OnePath is an AI-powered platform designed to help individuals navigate career decisions with greater clarity and confidence. In a world full of career advice, skill recommendations, and endless opportunities, knowing which direction to follow can be just as challenging as finding the time to pursue it . Balancing career ambitions with academics, work, and personal responsibilities makes this journey even more difficult. OnePath aims to make career development more focused and manageable by helping individuals move from uncertainty to a clearer sense of direction, without losing sight of their available time and priorities.
+OnePath is an AI-powered platform designed to help individuals navigate career decisions with greater clarity and confidence. In a world full of career advice, skill recommendations, and endless opportunities, knowing which direction to follow can be just as challenging as finding the time to pursue it. Balancing career ambitions with academics, work, and personal responsibilities makes this journey even more difficult. OnePath aims to make career development more focused and manageable by helping individuals move from uncertainty to a clearer sense of direction, without losing sight of their available time and priorities.
 
 
 ## Problem Statement
@@ -30,41 +30,88 @@ OnePath brings five connected capabilities into one platform:
 
 - **Profile-Based Direction Matching:** Instead of recommending popular or trending career paths based on a single interest, OnePath evaluates multiple dimensions of an individual's profile, including interests, activity preferences, real-life scenarios, existing skills, and previous experiences. Each factor provides a different perspective on career suitability, helping identify directions that better align with who someone is, what they enjoy doing, and what they can already bring to the table. Recommendations also include explanations grounded in the user's responses, so they can understand why a particular direction is suggested rather than blindly following another career recommendation.
 
-- **Direction-Driven Goal Building:** Whether users choose a direction suggested by OnePath, follow a career they already want to pursue, or explore an alternative interest, they can turn it into an actionable roadmap. OnePath considers their desired outcome, available daily time, and target deadline to create milestones, tasks, and relevant learning resources. If the goal cannot realistically fit the available time, it suggests adjustments or alternative timelines instead of creating an overloaded plan.
+- **Direction-Driven Goal Building:** Creates personalized roadmaps around a specific outcome, whether it comes from a suggested career direction, an existing career goal, or a personal ambition. The target is broken down into milestones and actionable tasks, with relevant learning resources.
 
-- **Time-Aware Action Planning:** Build realistic learning plans around weekly availability, existing commitments, and deadlines. When a plan exceeds available time, identify the mismatch and adjust its scope or schedule.
+- **Time-Aware Action Planning:** Structures learning tasks around available time, existing commitments, and target deadlines. If the planned workload exceeds available time, OnePath suggests adjustments to the goal or timeline instead of creating an unrealistic schedule.
 
-- **Intelligent Progress & AI-Assisted Recovery:** Track completed tasks and milestones, identify potential delays, and receive suggestions to get back on track. Users remain in control of every change, with completed work preserved.
+- **Intelligent Progress & AI-Assisted Recovery:** Tracks progress against planned tasks and milestones. When progress falls behind, an AI-assisted check-in asks about the difficulties, such as losing interest, struggling with a task, or having less time than expected. Based on the response, OnePath suggests changes to the tasks or timeline to help make the goal manageable again, with all changes subject to user approval. 
 
-- **Personalized Opportunity Discovery:** Explore relevant participation pathways, including research support, collaborative projects, and open-source contributions, with guidance on preparation and the skills needed to pursue them.
+- **Personalized Opportunity Discovery:**  Uses existing skills and learning progress on the platform to suggest relevant opportunities, such as open-source contributions, research projects, and collaborative work . This helps individuals apply their skills in practical settings instead of remaining stuck in a cycle of learning without hands-on experience.
 
 By connecting these capabilities, OnePath helps individuals move beyond collecting advice and starting endless learning journeys. It gives them a clearer direction, a realistic plan, and a way to keep progressing while making the most of their available time.
 
-
-
-## How OnePath works
-
-**Explore → Choose a Direction → Set a Goal → Follow a Plan → Track Progress → Adapt**
-
-## Where AI adds value
-
-AI helps draft personalized plans, suggest relevant participation pathways, and adapt unfinished work when a student struggles. Direction matching uses transparent rules; Python checks workload, deadlines, plan consistency, and completed-work protections. Direction scores reflect profile alignment and support exploration.
-
-## Technology
+## Technology Stack
 
 - **Frontend:** React, Vite, Tailwind CSS
-- **Backend & data:** Python 3.12, FastAPI, Supabase PostgreSQL
-- **AI & hosting:** Google Gemini and Groq APIs; Vercel deployment configuration
+- **Backend:** Python 3.12, FastAPI
+- **Database:** Supabase (PostgreSQL)
+- **AI Integration:** Google Gemini API, Groq API
+- **Deployment:** Vercel
+  
+## System Architecture
+<img width="6734" height="3234" alt="Blank board (2)" src="https://github.com/user-attachments/assets/9bb0e0fd-4f9e-4053-9d04-65fe34d1f8dd" />
 
-## Getting started
+## How It Works
 
-Requires **Python 3.12**, **Node.js with npm**, and access to the existing OnePath Supabase database.
+1. **Build a Profile:** Provide interests, activity preferences, skills, and previous experiences.
+2. **Explore Career Directions:** Receive personalized career direction suggestions with explanations.
+3. **Set a Goal:** Choose a suggested direction, an existing career goal, or a personal ambition.
+4. **Generate a Roadmap:** Break the target into milestones and tasks with relevant learning resources.
+5. **Track Progress:** Monitor completed tasks and milestones and receive AI-assisted recovery suggestions when progress falls behind.
+6. **Explore Opportunities:** Discover practical pathways based on existing skills and learning progress.
 
-Create `backend/.env` using [backend/.env.example](backend/.env.example). Set `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, and at least one AI provider key: `GEMINI_API_KEY` or `GROQ_API_KEY`. Keep all secret keys in the backend.
+## Project Structure
 
-Apply any missing SQL files in [backend/migrations](backend/migrations/) in filename order. These are incremental migrations and assume the core OnePath tables already exist.
+```text
+OnePath/
+├── frontend/
+│   ├── src/
+│   │   ├── pages/
+│   │   ├── components/
+│   │   ├── hooks/
+│   │   ├── services/
+│   │   ├── storage/
+│   │   ├── data/
+│   │   └── styles/
+│   └── tests/
+│       ├── e2e/
+│       └── helpers/
+│
+└── backend/
+    ├── main.py
+    ├── app/
+    │   ├── api/
+    │   │   └── routes/
+    │   ├── schemas/
+    │   ├── services/
+    │   ├── repositories/
+    │   └── core/
+    ├── migrations/
+    └── tests/
+```
+## Getting Started
 
-From the repository root, start the backend in PowerShell:
+### Prerequisites
+
+- Python 3.12
+- Node.js and npm
+  
+### Configuration
+
+Create a `backend/.env` file using [`backend/.env.example`](backend/.env.example) as a template.
+
+Configure the following environment variables:
+
+```env
+SUPABASE_URL=
+SUPABASE_SERVICE_ROLE_KEY=
+GEMINI_API_KEY=
+GROQ_API_KEY=
+```
+
+### Run the Backend
+
+From the repository root, run:
 
 ```powershell
 python -m venv backend/venv
@@ -72,23 +119,12 @@ backend/venv/Scripts/python.exe -m pip install -r backend/requirements.txt
 backend/venv/Scripts/python.exe -m uvicorn main:app --app-dir backend --reload --host 127.0.0.1 --port 8000
 ```
 
-In a second terminal:
+### Run the Frontend
+
+Open a second terminal and run:
 
 ```powershell
 cd frontend
 npm install
 npm run dev
 ```
-
-Open **http://localhost:5173**. Development automatically forwards API requests to the local backend. Production builds use `VITE_API_BASE_URL` for the deployed backend origin.
-
-### Development layout
-
-- `frontend/src/`: `App.jsx` composes pages; `pages/`, `components/`, `hooks/`, `services/`, `storage/`, `data/`, and `styles/` separate UI, browser behavior, and data responsibilities. Browser tests live in `frontend/tests/e2e/`, with shared helpers in `frontend/tests/helpers/`.
-- `backend/`: `main.py` is the entry point; `app/api/routes/`, `schemas/`, `services/`, `repositories/`, and `core/` separate HTTP, validation, workflow rules, database access, and configuration. Backend tests live in `backend/tests/`.
-
-Prototype email identification is not authentication. Use non-sensitive demo data; production use requires proper authentication and authorization.
-
-## Buildathon
-
-Submitted to **Ostad Presents YUNet AIgnite Buildathon 2026**.
