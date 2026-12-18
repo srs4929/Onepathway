@@ -1,5 +1,47 @@
 import { test, expect } from "@playwright/test";
 
+test("theme toggle switches and persists dark mode", async ({ page }) => {
+  await page.emulateMedia({ colorScheme: "light" });
+  await page.goto("/");
+  await page.evaluate(() => localStorage.removeItem("onepath.theme"));
+  await page.reload();
+
+  const toggle = page.getByRole("button", { name: "Switch to dark mode" });
+  await expect(toggle).toBeVisible();
+  await toggle.click();
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
+  await expect(page.getByRole("button", { name: "Switch to light mode" })).toBeVisible();
+
+  await page.reload();
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
+});
+
+test("dark mode keeps landing text and illustration labels visible", async ({ page }) => {
+  await page.emulateMedia({ colorScheme: "dark" });
+  await page.goto("/");
+  await page.evaluate(() => localStorage.setItem("onepath.theme", "dark"));
+  await page.reload();
+
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
+  await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+  await expect(page.locator(".op-interest-chips")).toBeVisible();
+  await expect(page.locator(".op-map")).toBeVisible();
+  await expect(page.locator(".op-map svg text").first()).toBeVisible();
+});
+
+test("dark mode keeps direction finder blocks readable", async ({ page }) => {
+  await page.emulateMedia({ colorScheme: "dark" });
+  await page.goto("/#example-directions");
+  await page.evaluate(() => localStorage.setItem("onepath.theme", "dark"));
+  await page.reload();
+
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
+  await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+  await expect(page.locator(".direction-finder")).toBeVisible();
+  await expect(page.locator(".discovery-stage-nav")).toBeVisible();
+  await expect(page.locator(".discovery-stage-panel").first()).toBeVisible();
+});
+
 for (const width of [1440, 900, 390, 320]) {
   test(`landing layout, artwork and links at ${width}px`, async ({ page }, testInfo) => {
     const errors = [];
@@ -11,9 +53,6 @@ for (const width of [1440, 900, 390, 320]) {
     await expect(page.locator(".op-journey-stop")).toHaveCount(4);
     await expect(page.locator(".op-feature-name")).toHaveText(["Direction Finder", "Goal Builder", "Opportunity Finder", "Progress & Recovery"]);
     await expect(page.getByText("Upcoming", { exact: true })).toHaveCount(0);
-    const badge = page.getByAltText("Built for AIgnite Buildathon 2026");
-    await expect(badge).toBeVisible();
-    expect(await badge.evaluate(image => image.complete && image.naturalWidth > 0)).toBe(true);
     await expect(page.getByRole("link", { name: "Discover my directions" })).toHaveAttribute("href", "#register");
     await expect(page.getByRole("link", { name: "Start exploring", exact: true })).toHaveAttribute("href", "#register");
     await expect(page.getByRole("link", { name: "Explore an example" })).toHaveAttribute("href", "#example");

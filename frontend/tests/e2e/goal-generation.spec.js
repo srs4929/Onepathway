@@ -1,5 +1,28 @@
 import { test, expect } from "@playwright/test";
 
+test("dark mode keeps Goal Builder step numbers visible", async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem("onepath.theme", "dark"));
+  await page.route("**/api/goals/options", (route) =>
+    route.fulfill({
+      json: {
+        today: new Date().toISOString().slice(0, 10),
+        saved_directions: [],
+        examples: {},
+        topic_examples: [],
+        outcomes: [{ id: "project", label: "Complete a practical project" }],
+        skill_levels: [{ id: "beginner", label: "Basic knowledge", description: "Understands basic concepts." }],
+      },
+    }),
+  );
+  await page.goto("/#example-goals");
+
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
+  await expect(page.locator(".goal-step-nav i").first()).toHaveCSS("color", "rgb(23, 32, 25)");
+  await expect(page.locator(".goal-step-nav i").first()).toHaveCSS("background-color", "rgb(182, 202, 141)");
+  await expect(page.locator(".goal-step-nav i").nth(1)).toHaveCSS("color", "rgb(237, 243, 233)");
+  await expect(page.locator(".goal-step-nav i").nth(1)).toHaveCSS("background-color", "rgb(52, 74, 61)");
+});
+
 test("AI failure shows Retry and resubmits unchanged answers without saving", async ({
   page,
 }) => {

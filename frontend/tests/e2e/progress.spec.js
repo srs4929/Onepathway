@@ -51,6 +51,7 @@ test("saved progress syncs with Goal Workspace and recovery requires explicit ap
   await page.addInitScript(profile => {
     localStorage.setItem("onepath.student", JSON.stringify(profile));
     localStorage.setItem("onepath.studentId", profile.id);
+    localStorage.setItem("onepath.theme", "dark");
   }, student);
   await page.route("**/api/goals/**", async route => {
     const path = new URL(route.request().url()).pathname;
@@ -144,6 +145,9 @@ test("saved progress syncs with Goal Workspace and recovery requires explicit ap
   failAI=false;
   await page.getByRole("button", { name: "Create my recovery plan", exact: true }).click();
   await expect(page.getByRole("heading", { name: "Your suggested way forward" })).toBeVisible();
+  await expect(page.locator(".pd-proposal")).toHaveCSS("background-color", "rgb(24, 37, 31)");
+  await expect(page.locator(".pd-proposal-summary strong").first()).toHaveCSS("color", "rgb(237, 243, 233)");
+  await expect(page.getByText("These changes give you a more manageable place to begin.")).toHaveCSS("color", "rgb(237, 243, 233)");
   expect(aiCalls).toBe(2);
   const recovery = page.locator("#recovery-assistance");
   await expect(recovery.getByText("Your original goal, chosen direction, completed milestones and completed tasks stay unchanged.", { exact: false })).toBeVisible();

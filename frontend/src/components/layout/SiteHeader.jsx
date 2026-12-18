@@ -1,20 +1,15 @@
 import Brand from "../Brand";
+import ThemeToggle from "../ThemeToggle";
 
-export default function SiteHeader({ route, profile, onLogout }) {
+export default function SiteHeader({ route, profile, onLogout, theme, onToggleTheme }) {
   return (
     <header className="site-header">
       <div className="header-inner">
         <div className="header-branding">
           <Brand />
-          <img
-            className="header-event-badge"
-            src={`${import.meta.env.BASE_URL}Built%20for%20AIgnite%202026.png`}
-            alt="Built for AIgnite Buildathon 2026"
-            width="2105"
-            height="747"
-          />
         </div>
         <nav aria-label="Main navigation">
+          <ThemeToggle theme={theme} onToggle={onToggleTheme} />
           <a
             className="nav-explainer"
             href="#landing"

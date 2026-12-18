@@ -1,0 +1,712 @@
+html[data-theme="dark"] {
+  --dark-bg: #111b17;
+  --dark-surface: #18251f;
+  --dark-surface-2: #203129;
+  --dark-surface-3: #26382f;
+  --dark-text: #edf3e9;
+  --dark-muted: #afbaad;
+  --dark-border: #34483d;
+  --dark-green: #b6ca8d;
+  color-scheme: dark;
+}
+
+html[data-theme="dark"] body {
+  background: var(--dark-bg);
+  color: var(--dark-text);
+}
+
+html[data-theme="dark"] body,
+html[data-theme="dark"] #root,
+html[data-theme="dark"] .section-shell,
+html[data-theme="dark"] .dashboard-app {
+  background: var(--dark-bg);
+  color: var(--dark-text);
+}
+
+html[data-theme="dark"] .site-header,
+html[data-theme="dark"] .site-footer,
+html[data-theme="dark"] .dash-sidebar,
+html[data-theme="dark"] .dash-topbar,
+html[data-theme="dark"] .dash-profile-popover,
+html[data-theme="dark"] .form-card,
+html[data-theme="dark"] [class*="-card"],
+html[data-theme="dark"] [class*="-panel"],
+html[data-theme="dark"] [class*="-modal"] {
+  background: var(--dark-surface);
+  color: var(--dark-text);
+  border-color: var(--dark-border);
+}
+
+html[data-theme="dark"] .dash-main,
+html[data-theme="dark"] .dash-content,
+html[data-theme="dark"] .op-philosophy,
+html[data-theme="dark"] .op-journey-sketch,
+html[data-theme="dark"] .op-stop-1 .op-journey-sketch,
+html[data-theme="dark"] .op-stop-2 .op-journey-sketch,
+html[data-theme="dark"] .op-stop-3 .op-journey-sketch,
+html[data-theme="dark"] .dash-sidebar-note,
+html[data-theme="dark"] .status-label {
+  background: var(--dark-surface-2);
+  color: var(--dark-text);
+  border-color: var(--dark-border);
+}
+
+html[data-theme="dark"] .op-landing,
+html[data-theme="dark"] .op-landing h1,
+html[data-theme="dark"] .op-landing h2,
+html[data-theme="dark"] .op-landing h3,
+html[data-theme="dark"] .dashboard-app,
+html[data-theme="dark"] .dashboard-app h1,
+html[data-theme="dark"] .dashboard-app h2,
+html[data-theme="dark"] .dashboard-app h3,
+html[data-theme="dark"] .form-card h1,
+html[data-theme="dark"] .site-header,
+html[data-theme="dark"] .site-footer {
+  color: var(--dark-text);
+}
+
+html[data-theme="dark"] p,
+html[data-theme="dark"] small,
+html[data-theme="dark"] .op-lead,
+html[data-theme="dark"] .op-microcopy,
+html[data-theme="dark"] .op-map-caption,
+html[data-theme="dark"] .op-possibility-copy > p,
+html[data-theme="dark"] .op-interest-instruction,
+html[data-theme="dark"] .op-journey-heading > p,
+html[data-theme="dark"] .op-stop-copy > p,
+html[data-theme="dark"] .dash-muted,
+html[data-theme="dark"] .dash-nav-caption,
+html[data-theme="dark"] .dash-sidebar-profile small,
+html[data-theme="dark"] .form-card > p,
+html[data-theme="dark"] label,
+html[data-theme="dark"] .status-label {
+  color: var(--dark-muted);
+}
+
+html[data-theme="dark"] .button.primary,
+html[data-theme="dark"] .brand-mark {
+  background: #b6ca8d;
+  color: #172019;
+}
+
+html[data-theme="dark"] .button.secondary {
+  border-color: var(--dark-green);
+  color: var(--dark-text);
+}
+
+html[data-theme="dark"] .button.secondary:hover,
+html[data-theme="dark"] .dash-nav button:hover,
+html[data-theme="dark"] .dash-nav button.is-active {
+  background: var(--dark-surface-3);
+  color: var(--dark-green);
+}
+
+html[data-theme="dark"] input,
+html[data-theme="dark"] textarea,
+html[data-theme="dark"] select {
+  background: #111914;
+  color: var(--dark-text);
+  border-color: var(--dark-border);
+}
+
+html[data-theme="dark"] input::placeholder,
+html[data-theme="dark"] textarea::placeholder {
+  color: #89978c;
+}
+
+/* Landing page and illustrations */
+html[data-theme="dark"] .op-landing {
+  --op-ink: #edf3e9;
+  --op-muted: #afbaad;
+  --op-line: #34483d;
+  color: var(--op-ink);
+}
+
+html[data-theme="dark"] .op-hero h1 em,
+html[data-theme="dark"] .op-philosophy h2 em,
+html[data-theme="dark"] .op-handwritten,
+html[data-theme="dark"] .op-feature-name,
+html[data-theme="dark"] .op-final h2 em,
+html[data-theme="dark"] .op-evolution li strong,
+html[data-theme="dark"] .op-evolution-end span {
+  color: var(--dark-green);
+}
+
+html[data-theme="dark"] .op-interest-chips button {
+  color: var(--dark-text);
+  border-color: #4c6456;
+  background: var(--dark-surface);
+}
+
+html[data-theme="dark"] .op-interest-chips button[aria-pressed="true"],
+html[data-theme="dark"] .op-interest-chips button:hover {
+  background: #344a3d;
+  border-color: #71885f;
+  color: #edf3e9;
+}
+
+html[data-theme="dark"] .op-note-question,
+html[data-theme="dark"] .op-question-pair > span {
+  color: #26382f;
+}
+
+html[data-theme="dark"] .op-note-question {
+  background: #d9dfc7;
+  box-shadow: 2px 5px 0 #0002;
+}
+
+html[data-theme="dark"] .op-evolution li::before {
+  background: var(--dark-surface-2);
+  border-color: #a8bc91;
+}
+
+html[data-theme="dark"] .op-stop-marker,
+html[data-theme="dark"] .op-sketch-directions > div span {
+  background: var(--dark-surface-3);
+  color: var(--dark-text);
+  border-color: #4e6256;
+}
+
+html[data-theme="dark"] .op-sketch-label,
+html[data-theme="dark"] .op-sketch-opportunity > span:last-child,
+html[data-theme="dark"] .op-illustration-note {
+  color: var(--dark-muted);
+}
+
+html[data-theme="dark"] .op-map svg g[fill="#fbfaf6"] {
+  fill: var(--dark-surface-3);
+  stroke: #a8bc91;
+}
+
+html[data-theme="dark"] .op-map svg g[transform^="translate"] rect {
+  fill: #26382f;
+  stroke: #52695b;
+  stroke-width: 1;
+}
+
+html[data-theme="dark"] .op-map svg text {
+  fill: #edf3e9;
+}
+
+html[data-theme="dark"] .op-map svg text[fill="#715438"],
+html[data-theme="dark"] .op-map svg text[fill="#79553f"] {
+  fill: #cbd6bd;
+}
+
+html[data-theme="dark"] .identity-universe {
+  filter: brightness(.82) saturate(.88);
+}
+
+html[data-theme="dark"] .identity-example-link {
+  color: var(--dark-muted);
+  text-decoration-color: #667866;
+}
+
+html[data-theme="dark"] .identity-example-link:hover {
+  color: var(--dark-text);
+}
+
+/* Dashboard and feature surfaces */
+html[data-theme="dark"] .dashboard-app {
+  --dash-green: #b6ca8d;
+  --dash-ink: #edf3e9;
+  --dash-muted: #afbaad;
+  --dash-border: #34483d;
+  background: var(--dark-bg);
+  color: var(--dark-text);
+}
+
+html[data-theme="dark"] .dash-main,
+html[data-theme="dark"] .dash-content,
+html[data-theme="dark"] .dash-widget,
+html[data-theme="dark"] .dash-next-action,
+html[data-theme="dark"] .dash-feature-preview,
+html[data-theme="dark"] .dash-personal-space,
+html[data-theme="dark"] .dash-reflection,
+html[data-theme="dark"] .dash-activity-empty,
+html[data-theme="dark"] .dash-discovery-panel,
+html[data-theme="dark"] .dash-discovery-option,
+html[data-theme="dark"] .dash-guide-bubble,
+html[data-theme="dark"] .dash-summary-ring,
+html[data-theme="dark"] .direction-finder,
+html[data-theme="dark"] .goal-builder,
+html[data-theme="dark"] .opportunity-finder,
+html[data-theme="dark"] .progress-tracking {
+  background: var(--dark-bg);
+  color: var(--dark-text);
+  border-color: var(--dark-border);
+}
+
+html[data-theme="dark"] .dash-widget,
+html[data-theme="dark"] .dash-next-action,
+html[data-theme="dark"] .dash-feature-preview,
+html[data-theme="dark"] .dash-personal-space,
+html[data-theme="dark"] .dash-reflection,
+html[data-theme="dark"] .dash-activity-empty,
+html[data-theme="dark"] .dash-discovery-option,
+html[data-theme="dark"] .dash-guide-bubble,
+html[data-theme="dark"] .dash-summary-ring,
+html[data-theme="dark"] .finder-notice,
+html[data-theme="dark"] .finder-review,
+html[data-theme="dark"] .finder-followups,
+html[data-theme="dark"] .finder-form-section,
+html[data-theme="dark"] .finder-result-card,
+html[data-theme="dark"] .discovery-stage-panel,
+html[data-theme="dark"] .discovery-choice,
+html[data-theme="dark"] .scenario-card,
+html[data-theme="dark"] .skill-selected,
+html[data-theme="dark"] .matching-experience,
+html[data-theme="dark"] .evidence-link,
+html[data-theme="dark"] .goal-overview,
+html[data-theme="dark"] .goal-milestone,
+html[data-theme="dark"] .goal-feasibility,
+html[data-theme="dark"] .learning-plan,
+html[data-theme="dark"] .lp-goal-overview,
+html[data-theme="dark"] .lp-resource,
+html[data-theme="dark"] .pd-hero,
+html[data-theme="dark"] .pd-metric,
+html[data-theme="dark"] .pd-timeline-item,
+html[data-theme="dark"] .pd-recovery-comparison section,
+html[data-theme="dark"] .pd-preserved-work,
+html[data-theme="dark"] .pd-interest-note,
+html[data-theme="dark"] .pd-recovery-try,
+html[data-theme="dark"] .pd-recovery-why,
+html[data-theme="dark"] .pd-recovery-full-plan,
+html[data-theme="dark"] .pd-interest-choices label,
+html[data-theme="dark"] .pathway-card,
+html[data-theme="dark"] .pathway-first,
+html[data-theme="dark"] .pathway-capacity,
+html[data-theme="dark"] .pathway-empty {
+  background: var(--dark-surface);
+  color: var(--dark-text);
+  border-color: var(--dark-border);
+}
+
+html[data-theme="dark"] .dashboard-app p,
+html[data-theme="dark"] .dashboard-app small,
+html[data-theme="dark"] .dashboard-app dt,
+html[data-theme="dark"] .dashboard-app dd,
+html[data-theme="dark"] .dashboard-app .dash-muted-label,
+html[data-theme="dark"] .dashboard-app .dash-feature-copy > span,
+html[data-theme="dark"] .dashboard-app .dash-welcome h1 + p,
+html[data-theme="dark"] .dashboard-app .dash-widget > p,
+html[data-theme="dark"] .dashboard-app .dash-next-copy > p,
+html[data-theme="dark"] .dashboard-app .dash-section-heading p,
+html[data-theme="dark"] .dashboard-app .dash-reflection > p,
+html[data-theme="dark"] .dashboard-app .dash-activity-empty p,
+html[data-theme="dark"] .dashboard-app .dash-guide-bubble p,
+html[data-theme="dark"] .dashboard-app .finder-page-heading > p,
+html[data-theme="dark"] .dashboard-app .finder-form-section label,
+html[data-theme="dark"] .dashboard-app .finder-detail-grid p,
+html[data-theme="dark"] .dashboard-app .finder-detail-grid li,
+html[data-theme="dark"] .dashboard-app .goal-builder p,
+html[data-theme="dark"] .dashboard-app .goal-builder small,
+html[data-theme="dark"] .dashboard-app .pathway-card p,
+html[data-theme="dark"] .dashboard-app .pathway-details li,
+html[data-theme="dark"] .dashboard-app .pathway-muted,
+html[data-theme="dark"] .dashboard-app .pd-timeline-content p,
+html[data-theme="dark"] .dashboard-app .pd-recovery-comparison p {
+  color: var(--dark-muted);
+}
+
+html[data-theme="dark"] .dash-primary-button,
+html[data-theme="dark"] .finder-save-button,
+html[data-theme="dark"] .finder-small-button,
+html[data-theme="dark"] .lp-button-soft,
+html[data-theme="dark"] .pd-primary-button {
+  background: var(--dark-green);
+  color: #172019;
+  border-color: #c1d49a;
+}
+
+html[data-theme="dark"] .dashboard-app h1,
+html[data-theme="dark"] .dashboard-app h2,
+html[data-theme="dark"] .dashboard-app h3,
+html[data-theme="dark"] .dashboard-app h4,
+html[data-theme="dark"] .dashboard-app strong,
+html[data-theme="dark"] .dashboard-app th,
+html[data-theme="dark"] .dashboard-app td,
+html[data-theme="dark"] .dashboard-app legend,
+html[data-theme="dark"] .dashboard-app summary,
+html[data-theme="dark"] .dashboard-app dt {
+  color: var(--dark-text);
+}
+
+html[data-theme="dark"] .dashboard-app input,
+html[data-theme="dark"] .dashboard-app textarea,
+html[data-theme="dark"] .dashboard-app select {
+  background: #111914;
+  color: var(--dark-text);
+  border-color: var(--dark-border);
+}
+
+/* Direction Finder and other pale-sage content blocks */
+html[data-theme="dark"] .discovery-stage-nav button,
+html[data-theme="dark"] .discovery-stage-nav button > span,
+html[data-theme="dark"] .discovery-interest-tabs button,
+html[data-theme="dark"] .discovery-interest-tabs span,
+html[data-theme="dark"] .discovery-choice,
+html[data-theme="dark"] .scenario-card,
+html[data-theme="dark"] .scenario-card-top,
+html[data-theme="dark"] .scenario-card-top > span,
+html[data-theme="dark"] .scenario-card-action,
+html[data-theme="dark"] .scenario-mode button,
+html[data-theme="dark"] .scenario-count,
+html[data-theme="dark"] .scenario-rank-row,
+html[data-theme="dark"] .scenario-rank-number,
+html[data-theme="dark"] .skill-categories h3,
+html[data-theme="dark"] .skill-status-row,
+html[data-theme="dark"] .skill-status-row button,
+html[data-theme="dark"] .skill-pick,
+html[data-theme="dark"] .matching-operations li,
+html[data-theme="dark"] .matching-operations li > span,
+html[data-theme="dark"] .matching-coverage,
+html[data-theme="dark"] .matching-coverage > span,
+html[data-theme="dark"] .matching-direction-picker,
+html[data-theme="dark"] .evidence-map,
+html[data-theme="dark"] .evidence-map-head,
+html[data-theme="dark"] .evidence-link small,
+html[data-theme="dark"] .evidence-link > p,
+html[data-theme="dark"] .result-coverage,
+html[data-theme="dark"] .experiment-capacity,
+html[data-theme="dark"] .finder-tag-options button,
+html[data-theme="dark"] .finder-section-number,
+html[data-theme="dark"] .finder-domain,
+html[data-theme="dark"] .finder-match-label > span,
+html[data-theme="dark"] .finder-rank-reason,
+html[data-theme="dark"] .finder-card-actions > span,
+html[data-theme="dark"] .finder-result-status,
+html[data-theme="dark"] .finder-persistence,
+html[data-theme="dark"] .finder-score-notice,
+html[data-theme="dark"] .finder-ai-insight,
+html[data-theme="dark"] .finder-ai-insight small,
+html[data-theme="dark"] .finder-provisional,
+html[data-theme="dark"] .finder-followups,
+html[data-theme="dark"] .finder-review,
+html[data-theme="dark"] .finder-review > p,
+html[data-theme="dark"] .finder-steps li,
+html[data-theme="dark"] .finder-page-heading > p:last-child,
+html[data-theme="dark"] .finder-form-section h2 + p,
+html[data-theme="dark"] .finder-form-section label,
+html[data-theme="dark"] .finder-custom-label,
+html[data-theme="dark"] .finder-text-button,
+html[data-theme="dark"] .finder-form-submit p,
+html[data-theme="dark"] .direction-finder .discovery-hint,
+html[data-theme="dark"] .direction-finder .scenario-description,
+html[data-theme="dark"] .direction-finder .scenario-heading p,
+html[data-theme="dark"] .direction-finder .discovery-stage-header p,
+html[data-theme="dark"] .direction-finder .discovery-context-note p,
+html[data-theme="dark"] .direction-finder .discovery-stage-panel small {
+  color: var(--dark-muted);
+}
+
+html[data-theme="dark"] .discovery-stage-nav button,
+html[data-theme="dark"] .discovery-stage-nav button > span,
+html[data-theme="dark"] .discovery-interest-tabs button,
+html[data-theme="dark"] .discovery-interest-tabs span,
+html[data-theme="dark"] .discovery-choice,
+html[data-theme="dark"] .scenario-card,
+html[data-theme="dark"] .scenario-card-top > span,
+html[data-theme="dark"] .scenario-mode button,
+html[data-theme="dark"] .scenario-count,
+html[data-theme="dark"] .scenario-ranking,
+html[data-theme="dark"] .scenario-rank-number,
+html[data-theme="dark"] .skill-pick,
+html[data-theme="dark"] .matching-operations li,
+html[data-theme="dark"] .matching-coverage,
+html[data-theme="dark"] .evidence-map,
+html[data-theme="dark"] .evidence-map-head,
+html[data-theme="dark"] .evidence-link,
+html[data-theme="dark"] .direction-comparison,
+html[data-theme="dark"] .direction-comparison p,
+html[data-theme="dark"] .finder-result-status,
+html[data-theme="dark"] .finder-ai-insight,
+html[data-theme="dark"] .finder-provisional,
+html[data-theme="dark"] .finder-section-number,
+html[data-theme="dark"] .finder-tag-options button,
+html[data-theme="dark"] .finder-explanation-card,
+html[data-theme="dark"] .finder-skills-grid section,
+html[data-theme="dark"] .finder-comparison-grid article,
+html[data-theme="dark"] .finder-score-circle > div {
+  background: var(--dark-surface);
+  border-color: var(--dark-border);
+  color: var(--dark-text);
+}
+
+html[data-theme="dark"] .discovery-choice[aria-pressed="true"],
+html[data-theme="dark"] .discovery-interest-tabs button[aria-current],
+html[data-theme="dark"] .scenario-card.is-picked,
+html[data-theme="dark"] .scenario-card.is-picked .scenario-card-top > span,
+html[data-theme="dark"] .scenario-mode .selected,
+html[data-theme="dark"] .finder-tag-options button[aria-pressed="true"],
+html[data-theme="dark"] .finder-match-label > strong,
+html[data-theme="dark"] .finder-steps li[aria-current],
+html[data-theme="dark"] .finder-steps li[aria-current] > span,
+html[data-theme="dark"] .discovery-stage-nav button[aria-current],
+html[data-theme="dark"] .discovery-stage-nav button[aria-current] > span {
+  background: #344a3d;
+  color: #edf3e9;
+  border-color: #71885f;
+}
+
+html[data-theme="dark"] .finder-explanation-card p,
+html[data-theme="dark"] .finder-explanation-card h3,
+html[data-theme="dark"] .finder-explanations p,
+html[data-theme="dark"] .finder-explanations h3,
+html[data-theme="dark"] .finder-skills-grid p,
+html[data-theme="dark"] .finder-skills-grid li,
+html[data-theme="dark"] .finder-skills-grid h3,
+html[data-theme="dark"] .finder-why li,
+html[data-theme="dark"] .finder-why p,
+html[data-theme="dark"] .finder-ai-insight strong,
+html[data-theme="dark"] .matching-operations strong,
+html[data-theme="dark"] .matching-operations small,
+html[data-theme="dark"] .scenario-card > strong,
+html[data-theme="dark"] .scenario-rank-row > strong,
+html[data-theme="dark"] .evidence-link summary,
+html[data-theme="dark"] .evidence-link small,
+html[data-theme="dark"] .evidence-link > p,
+html[data-theme="dark"] .comparison-scroll th,
+html[data-theme="dark"] .comparison-scroll td,
+html[data-theme="dark"] .finder-score-circle strong,
+html[data-theme="dark"] .finder-score-circle span {
+  color: var(--dark-text);
+}
+
+html[data-theme="dark"] .finder-field-overview {
+  background: #2d352a;
+  border-color: #5f6249;
+}
+
+html[data-theme="dark"] .finder-field-overview p,
+html[data-theme="dark"] .finder-field-overview h3 {
+  color: #e5e9cf;
+}
+
+html[data-theme="dark"] .finder-personal-match {
+  background: #26382f;
+  border-color: #71885f;
+}
+
+html[data-theme="dark"] .finder-personal-match p,
+html[data-theme="dark"] .finder-personal-match h3 {
+  color: var(--dark-text);
+}
+
+/* Goals and progress pale blocks */
+html[data-theme="dark"] .goal-entry-grid button,
+html[data-theme="dark"] .goal-outcome-grid button,
+html[data-theme="dark"] .goal-level-grid button,
+html[data-theme="dark"] .goal-choice-list button,
+html[data-theme="dark"] .goal-context-note,
+html[data-theme="dark"] .goal-milestone,
+html[data-theme="dark"] .lp-save-status,
+html[data-theme="dark"] .lp-button-soft,
+html[data-theme="dark"] .lp-button-plain,
+html[data-theme="dark"] .lp-schedule-badge,
+html[data-theme="dark"] .lp-step-number,
+html[data-theme="dark"] .lp-task-list > li,
+html[data-theme="dark"] .lp-resource,
+html[data-theme="dark"] .pd-direction,
+html[data-theme="dark"] .pd-badge,
+html[data-theme="dark"] .pd-count-pill,
+html[data-theme="dark"] .pd-timeline-node,
+html[data-theme="dark"] .pd-secondary-button,
+html[data-theme="dark"] .pd-task-list label,
+html[data-theme="dark"] .pd-panel,
+html[data-theme="dark"] .pd-hero-meta,
+html[data-theme="dark"] .pd-goal-context,
+html[data-theme="dark"] .pd-ring span {
+  background: var(--dark-surface);
+  color: var(--dark-text);
+  border-color: var(--dark-border);
+}
+
+html[data-theme="dark"] .lp-save-status.is-unsaved,
+html[data-theme="dark"] .lp-schedule-badge.is-at-risk,
+html[data-theme="dark"] .pd-caution,
+html[data-theme="dark"] .pd-risk,
+html[data-theme="dark"] .goal-feasibility.is-overloaded {
+  background: #3b3424;
+  color: #ead79d;
+  border-color: #695938;
+}
+
+/* Opportunity recommendation blocks */
+html[data-theme="dark"] .pathway-notice,
+html[data-theme="dark"] .pathway-toolbar [aria-pressed="true"],
+html[data-theme="dark"] .pathway-meta > span:first-child,
+html[data-theme="dark"] .pathway-evidence,
+html[data-theme="dark"] .pathway-first,
+html[data-theme="dark"] .pathway-caution {
+  background: #26382f;
+  color: #dce7d5;
+  border-color: #52695b;
+}
+
+/* Keep generated recovery copy and its nested comparison panels on dark surfaces. */
+html[data-theme="dark"] .pd-recovery .pd-proposal,
+html[data-theme="dark"] .pd-recovery .pd-proposal-card,
+html[data-theme="dark"] .pd-recovery .pd-recovery-try,
+html[data-theme="dark"] .pd-recovery .pd-recovery-why,
+html[data-theme="dark"] .pd-recovery .pd-recovery-full-plan,
+html[data-theme="dark"] .pd-recovery .pd-proposal-summary,
+html[data-theme="dark"] .pd-recovery .pd-proposal-grid,
+html[data-theme="dark"] .pd-recovery .pd-recovery-comparison section,
+html[data-theme="dark"] .pd-recovery .pd-task-change-summary,
+html[data-theme="dark"] .pd-recovery .pd-recovery-fit {
+  background: var(--dark-surface);
+  color: var(--dark-text);
+  border-color: var(--dark-border);
+}
+
+html[data-theme="dark"] .pd-recovery .pd-proposal h2,
+html[data-theme="dark"] .pd-recovery .pd-proposal h3,
+html[data-theme="dark"] .pd-recovery .pd-proposal h4,
+html[data-theme="dark"] .pd-recovery .pd-proposal strong,
+html[data-theme="dark"] .pd-recovery .pd-proposal li,
+html[data-theme="dark"] .pd-recovery .pd-proposal p,
+html[data-theme="dark"] .pd-recovery .pd-proposal span,
+html[data-theme="dark"] .pd-recovery .pd-proposal label,
+html[data-theme="dark"] .pd-recovery .pd-recovery-try h3,
+html[data-theme="dark"] .pd-recovery .pd-recovery-try li,
+html[data-theme="dark"] .pd-recovery .pd-recovery-why h3,
+html[data-theme="dark"] .pd-recovery .pd-recovery-why p,
+html[data-theme="dark"] .pd-recovery .pd-recovery-full-plan h3,
+html[data-theme="dark"] .pd-recovery .pd-recovery-full-plan h4,
+html[data-theme="dark"] .pd-recovery .pd-recovery-full-plan li,
+html[data-theme="dark"] .pd-recovery .pd-recovery-full-plan p,
+html[data-theme="dark"] .pd-recovery .pd-proposal-summary strong {
+  color: var(--dark-text);
+}
+
+html[data-theme="dark"] .pd-recovery .pd-proposal .pd-caption,
+html[data-theme="dark"] .pd-recovery .pd-proposal .pd-change-reason {
+  color: var(--dark-muted);
+}
+
+/* Goal Builder numbers are distinct from their surrounding step labels. */
+html[data-theme="dark"] .goal-step-nav i,
+html[data-theme="dark"] .goal-milestone-number {
+  background: #344a3d;
+  color: #edf3e9;
+  border: 1px solid #71885f;
+}
+
+html[data-theme="dark"] .goal-step-nav [aria-current="step"] i {
+  background: var(--dark-green);
+  color: #172019;
+  border-color: var(--dark-green);
+}
+
+html[data-theme="dark"] .dash-feature-button,
+html[data-theme="dark"] .dash-feature-row,
+html[data-theme="dark"] .dash-discovery-option,
+html[data-theme="dark"] .finder-tag-options button,
+html[data-theme="dark"] .discovery-choice,
+html[data-theme="dark"] .scenario-card,
+html[data-theme="dark"] .skill-pick {
+  background: var(--dark-surface);
+  color: var(--dark-text);
+  border-color: var(--dark-border);
+}
+
+html[data-theme="dark"] .dash-feature-button:hover,
+html[data-theme="dark"] .dash-feature-row.is-selected,
+html[data-theme="dark"] .dash-discovery-option.is-selected,
+html[data-theme="dark"] .finder-tag-options button[aria-pressed="true"],
+html[data-theme="dark"] .discovery-choice[aria-pressed="true"],
+html[data-theme="dark"] .scenario-card.is-picked,
+html[data-theme="dark"] .discovery-interest-tabs button[aria-current],
+html[data-theme="dark"] .scenario-mode .selected,
+html[data-theme="dark"] .pd-interest-choices label:has(input:checked) {
+  background: #344a3d;
+  color: #edf3e9;
+  border-color: #71885f;
+}
+
+html[data-theme="dark"] .dash-avatar,
+html[data-theme="dark"] .dash-feature-icon,
+html[data-theme="dark"] .dash-next-icon,
+html[data-theme="dark"] .dash-summary-ring > div,
+html[data-theme="dark"] .lp-step-number,
+html[data-theme="dark"] .lp-icon-button {
+  background: var(--dark-surface-3);
+  color: var(--dark-text);
+  border-color: var(--dark-border);
+}
+
+html[data-theme="dark"] .site-header,
+html[data-theme="dark"] .site-footer,
+html[data-theme="dark"] .dash-sidebar,
+html[data-theme="dark"] .dash-topbar,
+html[data-theme="dark"] .dash-sidebar-bottom,
+html[data-theme="dark"] .op-page-note,
+html[data-theme="dark"] .op-map-caption,
+html[data-theme="dark"] .op-journey-footnote,
+html[data-theme="dark"] .form-tabs,
+html[data-theme="dark"] [class*="-border"] {
+  border-color: var(--dark-border);
+}
+
+.theme-toggle {
+  width: 46px;
+  height: 28px;
+  display: inline-grid;
+  place-items: center;
+  flex-shrink: 0;
+  border: 0;
+  padding: 0;
+  border-radius: 999px;
+  background: transparent;
+}
+
+.theme-toggle-track {
+  position: relative;
+  width: 42px;
+  height: 24px;
+  border-radius: 999px;
+  border: 1px solid #ccd4c5;
+  background: #edf1e6;
+  transition: background .18s, border-color .18s;
+}
+
+.theme-toggle-thumb {
+  position: absolute;
+  left: 3px;
+  top: 3px;
+  width: 16px;
+  height: 16px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: #fff;
+  color: #60744f;
+  box-shadow: 0 1px 4px rgba(32, 49, 41, .18);
+  transition: transform .18s, background .18s, color .18s;
+}
+
+html[data-theme="dark"] .theme-toggle-track {
+  border-color: #52695b;
+  background: #26382f;
+}
+
+html[data-theme="dark"] .theme-toggle-thumb {
+  transform: translateX(18px);
+  background: #b6ca8d;
+  color: #172019;
+}
+
+@media (max-width: 700px) {
+  .theme-toggle {
+    width: 40px;
+  }
+
+  .theme-toggle-track {
+    width: 38px;
+  }
+
+  html[data-theme="dark"] .theme-toggle-thumb {
+    transform: translateX(14px);
+  }
+}

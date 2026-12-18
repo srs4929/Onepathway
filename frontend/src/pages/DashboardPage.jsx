@@ -15,6 +15,8 @@ export default function DashboardPage({
   notice,
   onLogout,
   view = "overview",
+  theme,
+  onToggleTheme,
 }) {
   const [menuOpen, setMenuOpen] = useState(false);
   const [activeSection, setActiveSection] = useState(() => {
@@ -94,6 +96,8 @@ export default function DashboardPage({
           onMenuToggle={() => setMenuOpen(!menuOpen)}
           profileMenuRef={profileMenuRef}
           menuButtonRef={menuToggleRef}
+          theme={theme}
+          onToggleTheme={onToggleTheme}
         />
         <div className="dash-content" id="dash-overview">
           {isExample && (

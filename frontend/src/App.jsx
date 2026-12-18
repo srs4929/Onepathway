@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import SiteHeader from "./components/layout/SiteHeader";
 import SiteFooter from "./components/layout/SiteFooter";
 import LandingPage from "./pages/LandingPage";
@@ -12,6 +12,29 @@ import "./styles/index.css";
 export default function App() {
   const { route, navigate } = useHashRoute();
   const { profile, notice, identified, logout } = useStudentSession(navigate);
+  const [theme, setTheme] = useState(() => {
+    try {
+      const savedTheme = localStorage.getItem("onepath.theme");
+      if (savedTheme === "dark" || savedTheme === "light") return savedTheme;
+    } catch {
+      // Theme selection remains usable when storage is unavailable.
+    }
+    return window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+  });
+
+  useEffect(() => {
+    document.documentElement.dataset.theme = theme;
+    document.documentElement.style.colorScheme = theme;
+    try {
+      localStorage.setItem("onepath.theme", theme);
+    } catch {
+      // The selected theme still applies for the current session.
+    }
+  }, [theme]);
+
+  function toggleTheme() {
+    setTheme((currentTheme) => currentTheme === "dark" ? "light" : "dark");
+  }
 
   useEffect(() => {
     if (
@@ -45,7 +68,13 @@ export default function App() {
         Skip to content
       </a>
       {!isDashboard && (
-        <SiteHeader route={route} profile={profile} onLogout={logout} />
+        <SiteHeader
+          route={route}
+          profile={profile}
+          onLogout={logout}
+          theme={theme}
+          onToggleTheme={toggleTheme}
+        />
       )}
       <main id="main" tabIndex={-1}>
         {route === "landing" && <LandingPage />}
@@ -53,10 +82,10 @@ export default function App() {
           <IdentityPage key={route} mode={route} onIdentified={identified} />
         )}
         {route === "dashboard" && profile && (
-          <DashboardPage profile={profile} notice={notice} onLogout={logout} />
+          <DashboardPage profile={profile} notice={notice} onLogout={logout} theme={theme} onToggleTheme={toggleTheme} />
         )}
         {route === "example" && (
-          <DashboardPage profile={exampleStudent} isExample onLogout={logout} />
+          <DashboardPage profile={exampleStudent} isExample onLogout={logout} theme={theme} onToggleTheme={toggleTheme} />
         )}
         {route === "directions" && profile && (
           <DashboardPage
@@ -64,6 +93,8 @@ export default function App() {
             profile={profile}
             onLogout={logout}
             view="directions"
+            theme={theme}
+            onToggleTheme={toggleTheme}
           />
         )}
         {route === "example-directions" && (
@@ -73,6 +104,8 @@ export default function App() {
             isExample
             onLogout={logout}
             view="directions"
+            theme={theme}
+            onToggleTheme={toggleTheme}
           />
         )}
         {route === "goals" && profile && (
@@ -81,6 +114,8 @@ export default function App() {
             profile={profile}
             onLogout={logout}
             view="goals"
+            theme={theme}
+            onToggleTheme={toggleTheme}
           />
         )}
         {route === "example-goals" && (
@@ -90,6 +125,8 @@ export default function App() {
             isExample
             onLogout={logout}
             view="goals"
+            theme={theme}
+            onToggleTheme={toggleTheme}
           />
         )}
         {["dashboard", "directions", "goals"].includes(route) && !profile && (

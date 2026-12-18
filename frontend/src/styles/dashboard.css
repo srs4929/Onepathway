@@ -1123,14 +1123,6 @@
   }
 }
 
-.dash-event-badge {
-  display: block;
-  width: 180px;
-  height: auto;
-  flex-shrink: 0;
-  object-fit: contain;
-}
-
 .dash-topbar {
   flex-wrap: wrap;
 }
@@ -1140,10 +1132,6 @@
 }
 
 @media (max-width: 700px) {
-  .dash-event-badge {
-    width: 140px;
-  }
-
   .dash-topbar-actions {
     gap: 10px;
   }
