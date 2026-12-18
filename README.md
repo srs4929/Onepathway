@@ -1,4 +1,4 @@
-# OnePath - AI-Powered Career Clarity & Opportunity Navigator
+# OnePath - From Career Uncertainty to Clear Progress
 Find your direction. Focus your efforts. 
 
 ## Overview
